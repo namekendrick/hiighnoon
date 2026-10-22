@@ -1,0 +1,533 @@
+@import "tailwindcss";
+@source "../**/*.{js,jsx}";
+
+@import "tw-animate-css";
+@plugin "@tailwindcss/typography";
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  /* -------- Brand palette --------------------------- */
+  --ink: #0f1416;
+  --ink-2: #161b1d;
+  --ink-3: #1e2528;
+  --ink-4: #2a3236;
+  --mint: #7de19a;
+  --mint-bright: #9cf0b4;
+  --mint-deep: #4fc97a;
+  --mint-tint: #e8f9ee;
+  --cream: #f9fbfb;
+  --paper: #f3f4f2;
+  --paper-2: #edeeeb;
+
+  /* -------- Neutrals -------------------------------------- */
+  --n-00: #ffffff;
+  --n-05: #f9fbfb;
+  --n-10: #f3f4f2;
+  --n-20: #e8eae7;
+  --n-30: #d2d6d2;
+  --n-40: #b3b9b5;
+  --n-50: #8c928e;
+  --n-60: #6b716d;
+  --n-70: #4d5350;
+  --n-80: #2e3431;
+  --n-90: #1a1f1d;
+  --n-95: #0f1416;
+
+  /* -------- Semantic accent colors ------------- */
+  --c-amber: #e9b949;
+  --c-coral: #e5775c;
+  --c-rose: #d9476a;
+  --c-sky: #6faedc;
+  --c-violet: #9685d9;
+
+  /* -------- Light theme semantic surfaces ---------------- */
+  --bg: var(--paper);
+  --bg-elev: var(--n-05);
+  --bg-card: var(--n-00);
+  --bg-sunken: var(--n-10);
+  --bg-inverse: var(--ink);
+
+  --fg-1: var(--n-95);
+  --fg-2: var(--n-70);
+  --fg-3: var(--n-50);
+  --fg-4: var(--n-40);
+  --fg-inverse: var(--cream);
+
+  --border: var(--n-20);
+  --border-strong: var(--n-30);
+  --border-focus: var(--mint-deep);
+
+  /* -------- Brand color -------------------- */
+  --brand: var(--mint);
+  --brand-hover: var(--mint-bright);
+  --brand-press: var(--mint-deep);
+  --brand-tint: var(--mint-tint);
+  --on-brand: var(--ink);
+
+  /* -------- Status --------------------------------------- */
+  --success: #2e9a55;
+  --success-bg: #e5f6eb;
+  --warning: #c2871d;
+  --warning-bg: #fbf1d9;
+  --danger: #c24a4a;
+  --danger-bg: #fbe7e5;
+  --info: #4a82c2;
+  --info-bg: #e1ecf8;
+
+  /* -------- Type scale ----------------------------------- */
+  --t-display: 72px;
+  --t-h1: 48px;
+  --t-h2: 34px;
+  --t-h3: 24px;
+  --t-h4: 18px;
+  --t-body-lg: 17px;
+  --t-body: 15px;
+  --t-body-sm: 13px;
+  --t-caption: 12px;
+  --t-micro: 11px;
+
+  --lh-tight: 1.05;
+  --lh-snug: 1.2;
+  --lh-normal: 1.45;
+  --lh-relaxed: 1.6;
+
+  --tracking-tight: -0.02em;
+  --tracking-snug: -0.011em;
+  --tracking-wide: 0.04em;
+  --tracking-caps: 0.08em;
+
+  --w-light: 300;
+  --w-regular: 400;
+  --w-medium: 500;
+  --w-semibold: 600;
+  --w-bold: 700;
+
+  /* -------- Spacing (4px grid) --------- */
+  --s-0: 0;
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 20px;
+  --s-6: 24px;
+  --s-7: 32px;
+  --s-8: 40px;
+  --s-9: 56px;
+  --s-10: 72px;
+  --s-11: 96px;
+  --s-12: 128px;
+
+  /* -------- Radii ---------------------------------------- */
+  --r-1: 4px;
+  --r-2: 6px;
+  --r-3: 8px;
+  --r-4: 12px;
+  --r-5: 16px;
+  --r-6: 24px;
+  --r-pill: 999px;
+
+  /* -------- Shadows -------------------------------------- */
+  --shadow-1: 0 1px 0 rgba(15, 20, 22, 0.04), 0 1px 2px rgba(15, 20, 22, 0.04);
+  --shadow-2: 0 1px 0 rgba(15, 20, 22, 0.04), 0 4px 12px rgba(15, 20, 22, 0.06);
+  --shadow-3: 0 1px 0 rgba(15, 20, 22, 0.04), 0 12px 32px rgba(15, 20, 22, 0.1);
+  --shadow-pop:
+    0 24px 64px -8px rgba(15, 20, 22, 0.22),
+    0 8px 24px -4px rgba(15, 20, 22, 0.1);
+  --shadow-inset:
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    inset 0 -1px 0 rgba(15, 20, 22, 0.04);
+  --shadow-mint-glow: 0 0 0 4px rgba(125, 225, 154, 0.18);
+  --shadow-focus-ring: 0 0 0 3px rgba(79, 201, 122, 0.32);
+
+  /* -------- Motion --------------------------------------- */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-snap: cubic-bezier(0.5, 1.6, 0.4, 1);
+  --dur-fast: 120ms;
+  --dur-med: 220ms;
+  --dur-slow: 420ms;
+
+  /* ============== shadcn aliases (light) ================== */
+  /* Note: --secondary/--muted/--accent use neutrals with real contrast
+     against the body (paper). --bg-sunken equals the body itself, so
+     using it directly here would make solid shadcn buttons invisible. */
+  --background: var(--bg);
+  --foreground: var(--fg-1);
+  --card: var(--bg-card);
+  --card-foreground: var(--fg-1);
+  --popover: var(--bg-card);
+  --popover-foreground: var(--fg-1);
+  --primary: var(--brand);
+  --primary-foreground: var(--on-brand);
+  --secondary: var(--n-20);
+  --secondary-foreground: var(--fg-1);
+  --muted: var(--n-10);
+  --muted-foreground: var(--fg-2);
+  --accent: var(--n-10);
+  --accent-foreground: var(--fg-1);
+  --destructive: var(--danger);
+  --destructive-foreground: var(--cream);
+  --input: var(--border);
+  --input-bg: var(--n-00);
+  --ring: var(--border-focus);
+
+  --chart-1: var(--mint);
+  --chart-2: var(--c-sky);
+  --chart-3: var(--c-violet);
+  --chart-4: var(--c-amber);
+  --chart-5: var(--c-coral);
+
+  --radius: 0.5rem;
+
+  --sidebar: var(--bg-elev);
+  --sidebar-foreground: var(--fg-1);
+  --sidebar-primary: var(--brand);
+  --sidebar-primary-foreground: var(--on-brand);
+  --sidebar-accent: var(--n-10);
+  --sidebar-accent-foreground: var(--fg-1);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--border-focus);
+}
+
+.dark {
+  --bg: var(--ink);
+  --bg-elev: var(--ink-2);
+  --bg-card: var(--ink-3);
+  --bg-sunken: #0a0e10;
+  --bg-inverse: var(--cream);
+
+  --fg-1: var(--cream);
+  --fg-2: #b7bfbc;
+  --fg-3: #828a87;
+  --fg-4: #555c59;
+  --fg-inverse: var(--ink);
+
+  --border: var(--ink-4);
+  --border-strong: #3a4347;
+  --border-focus: var(--mint);
+
+  --brand: var(--mint);
+  --brand-hover: var(--mint-bright);
+  --brand-press: var(--mint-deep);
+  --brand-tint: rgba(125, 225, 154, 0.12);
+  --on-brand: var(--ink);
+
+  --shadow-1: 0 1px 0 rgba(0, 0, 0, 0.4), 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-2: 0 1px 0 rgba(0, 0, 0, 0.4), 0 6px 16px rgba(0, 0, 0, 0.4);
+  --shadow-3: 0 1px 0 rgba(0, 0, 0, 0.4), 0 16px 40px rgba(0, 0, 0, 0.5);
+  --shadow-pop: 0 32px 80px rgba(0, 0, 0, 0.6);
+
+  --destructive-foreground: var(--cream);
+  --input: var(--ink-4);
+  --input-bg: var(--ink-2);
+
+  /* Dark-mode shadcn alias overrides — ensure visible contrast against
+     the surfaces those tokens typically render on (body, card, sidebar). */
+  --secondary: var(--ink-3);
+  --muted: var(--ink-2);
+  --accent: var(--ink-4);
+  --sidebar-accent: var(--ink-3);
+
+  /* Status colors adjusted for dark surfaces — brighter hues + transparent tint
+     backgrounds so they read correctly against ink-family surfaces. */
+  --success: var(--mint-deep);
+  --success-bg: rgba(79, 201, 122, 0.12);
+  --warning: var(--c-amber);
+  --warning-bg: rgba(233, 185, 73, 0.1);
+  --danger: #e06060;
+  --danger-bg: rgba(224, 96, 96, 0.12);
+  --info: #82b8e8;
+  --info-bg: rgba(111, 174, 220, 0.12);
+}
+
+@theme inline {
+  /* -------- Raw brand colors ------------------------------ */
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-ink-4: var(--ink-4);
+  --color-mint: var(--mint);
+  --color-mint-bright: var(--mint-bright);
+  --color-mint-deep: var(--mint-deep);
+  --color-mint-tint: var(--mint-tint);
+  --color-cream: var(--cream);
+  --color-paper: var(--paper);
+  --color-paper-2: var(--paper-2);
+
+  /* -------- Neutrals -------------------------------------- */
+  --color-n-00: var(--n-00);
+  --color-n-05: var(--n-05);
+  --color-n-10: var(--n-10);
+  --color-n-20: var(--n-20);
+  --color-n-30: var(--n-30);
+  --color-n-40: var(--n-40);
+  --color-n-50: var(--n-50);
+  --color-n-60: var(--n-60);
+  --color-n-70: var(--n-70);
+  --color-n-80: var(--n-80);
+  --color-n-90: var(--n-90);
+  --color-n-95: var(--n-95);
+
+  /* -------- Semantic accents ----------------------------- */
+  --color-amber: var(--c-amber);
+  --color-coral: var(--c-coral);
+  --color-rose: var(--c-rose);
+  --color-sky: var(--c-sky);
+  --color-violet: var(--c-violet);
+
+  /* -------- Semantic surfaces ---------------------------- */
+  --color-bg: var(--bg);
+  --color-bg-elev: var(--bg-elev);
+  --color-bg-card: var(--bg-card);
+  --color-bg-sunken: var(--bg-sunken);
+  --color-bg-inverse: var(--bg-inverse);
+  --color-fg-1: var(--fg-1);
+  --color-fg-2: var(--fg-2);
+  --color-fg-3: var(--fg-3);
+  --color-fg-4: var(--fg-4);
+  --color-fg-inverse: var(--fg-inverse);
+  --color-border-strong: var(--border-strong);
+  --color-border-focus: var(--border-focus);
+
+  /* -------- Brand color family --------------------------- */
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-press: var(--brand-press);
+  --color-brand-tint: var(--brand-tint);
+  --color-on-brand: var(--on-brand);
+
+  /* -------- Status --------------------------------------- */
+  --color-success: var(--success);
+  --color-success-bg: var(--success-bg);
+  --color-warning: var(--warning);
+  --color-warning-bg: var(--warning-bg);
+  --color-danger: var(--danger);
+  --color-danger-bg: var(--danger-bg);
+  --color-info: var(--info);
+  --color-info-bg: var(--info-bg);
+
+  /* -------- shadcn-style aliases (preserved) ------------- */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-input-bg: var(--input-bg);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  /* -------- Fonts (next/font sets --font-manrope on <html>) */
+  /* Every role uses the same face; change a role's face here. */
+  --font-sans: var(--font-manrope);
+  --font-display: var(--font-manrope);
+  --font-mono: var(--font-manrope);
+
+  /* -------- Radii (4-12-24 progression) ------------------ */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
+  --radius-3xl: 24px;
+
+  /* -------- Shadows (tokens + shadcn aliases) ------------ */
+  --shadow-1: var(--shadow-1);
+  --shadow-2: var(--shadow-2);
+  --shadow-3: var(--shadow-3);
+  --shadow-pop: var(--shadow-pop);
+  --shadow-inset: var(--shadow-inset);
+  --shadow-mint-glow: var(--shadow-mint-glow);
+  --shadow-focus-ring: var(--shadow-focus-ring);
+  --shadow-xs: var(--shadow-1);
+  --shadow-sm: var(--shadow-1);
+  --shadow-md: var(--shadow-2);
+  --shadow-lg: var(--shadow-3);
+  --shadow-xl: var(--shadow-pop);
+  --shadow-2xl: var(--shadow-pop);
+
+  /* -------- Motion --------------------------------------- */
+  --ease-out: var(--ease-out);
+  --ease-in-out: var(--ease-in-out);
+  --ease-snap: var(--ease-snap);
+  --duration-fast: var(--dur-fast);
+  --duration-med: var(--dur-med);
+  --duration-slow: var(--dur-slow);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans;
+    line-height: var(--lh-normal);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    letter-spacing: var(--tracking-snug);
+    color: var(--fg-1);
+  }
+
+  a:hover {
+    color: var(--brand-press);
+  }
+
+  button,
+  [role="button"],
+  [role="menuitem"],
+  [role="option"],
+  [role="tab"],
+  label,
+  .text-trim {
+    text-box: trim-both cap alphabetic;
+  }
+}
+
+@utility eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-caps);
+  color: var(--fg-3);
+}
+
+@utility display-text {
+  font-family: var(--font-display);
+  font-size: var(--t-display);
+  font-weight: 400;
+  line-height: var(--lh-tight);
+  letter-spacing: -0.03em;
+}
+
+.prose-brand {
+  --tw-prose-body: var(--fg-1);
+  --tw-prose-headings: var(--fg-1);
+  --tw-prose-lead: var(--fg-2);
+  --tw-prose-links: var(--brand-press);
+  --tw-prose-bold: var(--fg-1);
+  --tw-prose-counters: var(--fg-3);
+  --tw-prose-bullets: var(--fg-4);
+  --tw-prose-hr: var(--border);
+  --tw-prose-quotes: var(--fg-1);
+  --tw-prose-quote-borders: var(--brand);
+  --tw-prose-captions: var(--fg-3);
+  --tw-prose-code: var(--fg-1);
+  --tw-prose-pre-code: var(--fg-1);
+  --tw-prose-pre-bg: var(--bg-sunken);
+  --tw-prose-th-borders: var(--border-strong);
+  --tw-prose-td-borders: var(--border);
+
+  --tw-prose-invert-body: var(--fg-1);
+  --tw-prose-invert-headings: var(--fg-1);
+  --tw-prose-invert-lead: var(--fg-2);
+  --tw-prose-invert-links: var(--brand);
+  --tw-prose-invert-bold: var(--fg-1);
+  --tw-prose-invert-counters: var(--fg-3);
+  --tw-prose-invert-bullets: var(--fg-4);
+  --tw-prose-invert-hr: var(--border);
+  --tw-prose-invert-quotes: var(--fg-1);
+  --tw-prose-invert-quote-borders: var(--brand);
+  --tw-prose-invert-captions: var(--fg-3);
+  --tw-prose-invert-code: var(--fg-1);
+  --tw-prose-invert-pre-code: var(--fg-1);
+  --tw-prose-invert-pre-bg: var(--bg-sunken);
+  --tw-prose-invert-th-borders: var(--border-strong);
+  --tw-prose-invert-td-borders: var(--border);
+}
+
+.prose-brand :where(h1, h2, h3, h4) {
+  font-family: var(--font-display);
+  letter-spacing: var(--tracking-snug);
+}
+
+.prose-brand :where(h1) {
+  letter-spacing: var(--tracking-tight);
+}
+
+.prose-brand :where(code, pre) {
+  font-family: var(--font-mono);
+  font-feature-settings:
+    "liga" 1,
+    "calt" 1;
+}
+
+.prose-brand :where(blockquote) {
+  font-style: italic;
+  color: var(--fg-2);
+}
+
+html,
+body,
+:root {
+  height: 100%;
+  font-size: 15px;
+}
+
+/* -------- Status shimmer ----------------------------------- */
+/* Animated left-to-right gradient sweep over status text, for working
+   indicators and live progress labels. */
+.shimmer-text {
+  background: linear-gradient(
+    100deg,
+    var(--muted-foreground) 0%,
+    var(--muted-foreground) 38%,
+    var(--foreground) 50%,
+    var(--muted-foreground) 62%,
+    var(--muted-foreground) 100%
+  );
+  background-size: 200% 100%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  animation: shimmer 2.4s linear infinite;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: -100% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shimmer-text {
+    animation: none;
+    color: var(--muted-foreground);
+    -webkit-text-fill-color: var(--muted-foreground);
+  }
+}

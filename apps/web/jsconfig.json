@@ -1,0 +1,10 @@
+{
+  "compilerOptions": {
+    "paths": {
+      "@/*": ["./*"],
+      "@workspace/ui/*": ["../../packages/ui/src/*"]
+    }
+  },
+  "include": ["next.config.mjs", "**/*.js", "**/*.jsx"],
+  "exclude": ["node_modules"]
+}

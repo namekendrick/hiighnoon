@@ -1,0 +1,84 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+
+    # Throwaway Postgres for the migration and schema-sync checks below.
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: app
+          POSTGRES_PASSWORD: app
+          POSTGRES_DB: app
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U app"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DATABASE_URL: postgresql://app:app@localhost:5432/app
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+
+      # postinstall runs `prisma generate`, so the generated client exists
+      # before lint/test import it from @workspace/database.
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Test
+        run: pnpm test
+
+      # The committed migrations must bring an empty database up...
+      - name: Apply migrations
+        run: pnpm --filter @workspace/database run db:migrate:deploy
+
+      # The seed runs outside the Next build, so CI runs it for real: its
+      # imports must resolve and it must leave one operator in one account.
+      - name: Seed
+        run: pnpm db:seed
+        env:
+          SEED_USER_EMAIL: operator@ci.example.test
+          SEED_USER_PASSWORD: ci-placeholder-password
+
+      # ...to exactly the schema, so `db push` finds nothing to change.
+      - name: Check schema is in sync with migrations
+        run: |
+          output=$(pnpm --filter @workspace/database exec prisma db push 2>&1)
+          echo "$output"
+          echo "$output" | grep -q "already in sync with the Prisma schema"
+
+      # The build proves every import in the tree resolves.
+      # better-auth checks the secret while page data is collected: present,
+      # and at least 32 characters. Nothing else in the build reads a value.
+      - name: Build
+        run: pnpm build
+        env:
+          BETTER_AUTH_SECRET: ci-placeholder-secret-at-least-32-characters-long

@@ -1,0 +1,104 @@
+name: Deploy Preview
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize]
+
+# One preview deploy per PR; superseded pushes cancel the in-flight run.
+concurrency:
+  group: preview-${{ github.event.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: write
+  deployments: write
+
+env:
+  VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+  VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+
+jobs:
+  deploy-preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+
+      - name: Get branch name
+        id: branch-name
+        uses: tj-actions/branch-names@v8
+
+      # Ephemeral Postgres branched from production so the preview starts with a
+      # prod-shaped schema and data, then migrations bring it fully up to date.
+      - name: Create Neon branch
+        id: create-branch
+        uses: neondatabase/create-branch-action@v5
+        with:
+          project_id: ${{ secrets.NEON_PROJECT_ID }}
+          parent: production
+          branch_name: preview/pr-${{ github.event.number }}-${{ steps.branch-name.outputs.current_branch }}
+          username: ${{ secrets.PG_USERNAME }}
+          database: ${{ secrets.PG_DATABASE }}
+          api_key: ${{ secrets.NEON_API_KEY }}
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # Migrations run against the unpooled (direct) branch URL — pgbouncer
+      # doesn't support the session-level statements Prisma Migrate issues.
+      - name: Apply database migrations
+        run: pnpm --filter @workspace/database run db:migrate:deploy
+        env:
+          DATABASE_URL: ${{ steps.create-branch.outputs.db_url }}
+
+      - name: Install Vercel CLI
+        run: pnpm add --global vercel@latest
+
+      - name: Pull Vercel environment information
+        run: vercel pull --yes --environment=preview --token=${{ secrets.VERCEL_TOKEN }}
+
+      - name: Build project artifacts
+        run: vercel build --token=${{ secrets.VERCEL_TOKEN }}
+        env:
+          DATABASE_URL: ${{ steps.create-branch.outputs.db_url_with_pooler }}
+
+      - name: Deploy preview to Vercel
+        id: deploy
+        run: |
+          url=$(vercel deploy --prebuilt --token=${{ secrets.VERCEL_TOKEN }} --env DATABASE_URL="${{ steps.create-branch.outputs.db_url_with_pooler }}")
+          echo "preview_url=$url" >> "$GITHUB_OUTPUT"
+
+      - name: Report preview deployment to GitHub
+        uses: chrnorm/deployment-action@v2
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          environment: Preview
+          environment-url: ${{ steps.deploy.outputs.preview_url }}
+          log-url: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          description: Preview deployment for PR #${{ github.event.number }}
+          sha: ${{ github.event.pull_request.head.sha }}
+          initial-status: success
+          transient-environment: true
+          production-environment: false
+
+      - name: Comment preview details on PR
+        uses: thollander/actions-comment-pull-request@v3
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          comment-tag: preview-deploy
+          message: |
+            ### Preview deployment ready :rocket:
+
+            | Resource | Link |
+            | --- | --- |
+            | Vercel preview | ${{ steps.deploy.outputs.preview_url }} |
+            | Neon branch | https://console.neon.tech/app/projects/${{ secrets.NEON_PROJECT_ID }}/branches/${{ steps.create-branch.outputs.branch_id }} |

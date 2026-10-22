@@ -1,0 +1,19 @@
+{
+  "name": "@workspace/email",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "scripts": {
+    "lint": "eslint . --max-warnings 0"
+  },
+  "dependencies": {
+    "@workspace/config": "workspace:*",
+    "resend": "^4.0.0"
+  },
+  "devDependencies": {
+    "@workspace/eslint-config": "workspace:*"
+  }
+}

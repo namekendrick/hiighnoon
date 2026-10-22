@@ -1,0 +1,33 @@
+{
+  "name": "monorepo-template",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "bootstrap": "node scripts/bootstrap.js",
+    "build": "turbo run build",
+    "db:down": "docker compose down",
+    "db:migrate:deploy": "turbo run db:migrate:deploy",
+    "db:migrate:dev": "turbo run db:migrate:dev",
+    "db:push": "turbo run db:push",
+    "db:reset": "pnpm --filter @workspace/database db:reset && pnpm db:seed",
+    "db:seed": "turbo run db:seed",
+    "db:up": "docker compose up -d --wait postgres",
+    "dev": "turbo run dev",
+    "format": "prettier --write \"**/*.{js,jsx,md}\"",
+    "generate": "turbo run generate",
+    "lint": "turbo run lint",
+    "test": "turbo run test"
+  },
+  "devDependencies": {
+    "@workspace/eslint-config": "workspace:*",
+    "eslint": "^9.32.0",
+    "prettier": "^3.6.2",
+    "prettier-plugin-tailwindcss": "^0.7.1",
+    "turbo": "^2.5.5"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "packageManager": "pnpm@10.4.1"
+}

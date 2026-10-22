@@ -1,0 +1,23 @@
+{
+  "type": "module",
+  "name": "@workspace/react-query",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    ".": "./src/index.js",
+    "./server": "./src/server.js"
+  },
+  "scripts": {
+    "lint": "eslint . --max-warnings 0"
+  },
+  "dependencies": {
+    "@tanstack/react-query": "^5.81.5"
+  },
+  "peerDependencies": {
+    "react": "^19.2.1",
+    "react-dom": "^19.2.1"
+  },
+  "devDependencies": {
+    "@workspace/eslint-config": "workspace:*"
+  }
+}

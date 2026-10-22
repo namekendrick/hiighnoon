@@ -1,0 +1,175 @@
+# Database
+
+Postgres via [Neon](https://neon.tech) with Prisma. Schema lives in `prisma/schema.prisma`; migrations in `prisma/migrations/`.
+
+The schema holds better-auth's tables (`User`, `AuthAccount`, `Session`, `Verification`, `TwoFactor`, `RateLimit`), the Resend suppression sink (`EmailSuppression`), and the two domain models: the **Account** (the tenant) and the **Operator** (a human whose login acts in an account).
+
+Read-only query functions live in `src/queries/` — mutations belong in feature `server/` actions under `apps/web/features/`.
+
+---
+
+## Branch layout
+
+One Neon **project**, three kinds of **branches**:
+
+| Branch                            | Lifetime    | Parent       | Who connects                                                                        |
+| --------------------------------- | ----------- | ------------ | ----------------------------------------------------------------------------------- |
+| **`production`**                  | Permanent   | —            | Vercel Production (`DATABASE_URL`), GitHub Actions migrations (`DIRECT_URL` secret) |
+| **`development`**                 | Permanent   | `production` | Optional hosted sandbox for one machine                                             |
+| **`preview/pr-{n}-{git-branch}`** | Per open PR | `production` | GitHub Actions injects URL into each Vercel preview deploy                          |
+
+```text
+production
+├── development          ← optional hosted sandbox for local dev
+└── preview/pr-42-feat-x ← ephemeral, one per PR (deleted when PR closes)
+```
+
+Branches are isolated. Writes on one never reach another. Preview branches fork **production** (not `development`), so PR environments validate migrations against prod-shaped data — not whatever happens to be in your local sandbox.
+
+CI/CD owns preview and production deploys (`deploymentEnabled: false` in Vercel — GitHub Actions run migrations and deploy). Local commands never touch production when env is configured correctly.
+
+---
+
+## Local environment
+
+Prisma CLI reads `DATABASE_URL` from **`packages/database/.env`** (`prisma.config.js` loads it via `dotenv/config`). The Next.js app and seed script read **`apps/web/.env`**. Both files point at the same local database.
+
+`pnpm bootstrap` writes both files for the Postgres container in `compose.yaml` (`postgresql://app:app@localhost:5432/app`, data in the `postgres-data` volume). To use a hosted sandbox instead, paste the **`development`** branch's pooled connection string (`*-pooler.*.neon.tech`) into both files and run `pnpm bootstrap --no-docker`.
+
+The seed also reads `SEED_USER_EMAIL` and `SEED_USER_PASSWORD` from `apps/web/.env`. When either is unset the seed prints a notice and seeds nothing.
+
+Production credentials live in Vercel Production and GitHub secrets only — never in committed env files.
+
+### Sanity check before destructive commands
+
+Confirm the host in your env file is `localhost` or the **development** endpoint, not production:
+
+```bash
+grep DATABASE_URL packages/database/.env
+```
+
+You should **not** see the same host as Vercel Production. When in doubt, open the [Neon console](https://console.neon.tech) → **development** branch → Connection details and compare.
+
+---
+
+## Commands
+
+Run from the **repo root** unless noted.
+
+| Command                                    | Target DB                         | Purpose                                                                  |
+| ------------------------------------------ | --------------------------------- | ------------------------------------------------------------------------ |
+| `pnpm db:up`                               | local                             | Start the `compose.yaml` Postgres and wait until it is healthy           |
+| `pnpm db:down`                             | local                             | Stop it, keeping its data (`docker compose down -v` deletes the data)    |
+| `pnpm db:migrate:dev`                      | local                             | Create + apply a migration while editing `schema.prisma`                 |
+| `pnpm db:migrate:deploy`                   | whatever `DATABASE_URL` points at | Apply pending migrations only (no new files) — CI uses this              |
+| `pnpm db:push`                             | local                             | Push schema without a migration file — prototyping only                  |
+| `pnpm db:reset`                            | local                             | Wipe schema, re-push, then seed                                          |
+| `pnpm db:seed`                             | local                             | Seed one verified operator with one account (`apps/web/scripts/seed.js`) |
+| `pnpm generate`                            | —                                 | Regenerate the Prisma client after editing `schema.prisma`               |
+| `pnpm --filter @workspace/database studio` | local                             | Prisma Studio GUI                                                        |
+
+After editing `schema.prisma`, prefer **`db:migrate:dev`** over `db:push` so CI and production get a committed migration file.
+
+---
+
+## Schema change cheat sheet
+
+### Normal feature (add/change columns, tables, indexes)
+
+1. Confirm `packages/database/.env` → your local database.
+2. Edit `prisma/schema.prisma`.
+3. `pnpm db:migrate:dev` — names the migration, applies it locally, updates the dev DB.
+4. Commit `schema.prisma` + new folder under `prisma/migrations/`.
+5. Open a PR → CI applies every migration to a throwaway Postgres and checks the schema is in sync; the preview workflow creates a Neon branch from **production**, runs `db:migrate:deploy`, deploys preview.
+6. Merge to `main` → CI runs `db:migrate:deploy` on **production**, then deploys.
+
+Your dev DB already has the new schema after step 3. Merge does not touch your local database — no follow-up migrate needed for migrations you created locally.
+
+### Fresh local data
+
+1. Confirm env → your local database.
+2. `pnpm db:reset` — destroys local data only, re-seeds the seed operator.
+
+### Pull migrations you did not write
+
+If `main` gained migration files you don't have locally (another machine, merged on GitHub):
+
+```bash
+git pull
+pnpm db:migrate:deploy   # applies pending migrations to your local database
+```
+
+### Prototype schema quickly (no migration yet)
+
+1. Confirm env → your local database.
+2. Edit `schema.prisma`.
+3. `pnpm db:push` — dev only; **do not merge** until you run `db:migrate:dev` and commit the migration file.
+
+---
+
+## What CI does (you don't run these locally)
+
+| Event             | Database action                                                                                                                 |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| PR opened/updated | `ci.yml`: `db:migrate:deploy` against a throwaway Postgres service, then `db push` must report the schema already in sync       |
+| PR opened/updated | Create `preview/pr-{n}-{branch}` from **production** → `db:migrate:deploy` → deploy preview with branch-specific `DATABASE_URL` |
+| PR closed         | Delete preview Neon branch                                                                                                      |
+| Push to `main`    | `db:migrate:deploy` on **production** (via `DIRECT_URL` secret) → `vercel deploy --prod`                                        |
+
+---
+
+## Safety rules
+
+**Do**
+
+- Point local `.env` files at the `compose.yaml` container or the **`development`** branch only.
+- Use `pnpm db:migrate:dev` for schema changes you intend to ship.
+- Commit migration SQL with the schema change in the same PR.
+- Protect the **`production`** branch in Neon (prevents delete/reset; child branches get separate credentials).
+
+**Don't**
+
+- Put production `DATABASE_URL` in `packages/database/.env` or `apps/web/.env`.
+- Run `pnpm db:reset`, `db:push --force-reset`, or `db:migrate:dev` against production.
+- Run `db:push` for changes you plan to merge — production and preview rely on migration files.
+- Manually run `db:migrate:deploy` with production credentials from your laptop.
+
+**If you accidentally pointed local env at production**
+
+Stop. Do not run reset, push, or migrate. Fix the env file to the local connection string immediately. If you already ran a destructive command, use Neon point-in-time restore on the production branch (Neon retains WAL history) or restore from a backup.
+
+---
+
+## End-to-end flow
+
+```text
+Local                          PR preview                    Production
+─────                          ──────────                    ──────────
+
+local database                 preview/pr-N-* branch         production branch
+       │                              │                              │
+       │  db:migrate:dev              │                              │
+       │  (schema + migration file)   │                              │
+       ▼                              │                              │
+  dev has new schema                  │                              │
+       │                              │                              │
+       └──── git push / open PR ─────►│                              │
+                                      │  branch from production      │
+                                      │  db:migrate:deploy           │
+                                      ▼                              │
+                                 preview validated                   │
+                                      │                              │
+                                      └──── merge to main ──────────►│
+                                                                     │  db:migrate:deploy
+                                                                     ▼
+                                                                prod has new schema
+```
+
+---
+
+## Related code
+
+- Prisma client: `src/client.js`
+- Account queries: `src/queries/account/index.js`
+- Seed script: `apps/web/scripts/seed.js`
+- Workflows: `.github/workflows/ci.yml`, `deploy-preview.yml`, `deploy-production.yml`, `cleanup-preview.yml`

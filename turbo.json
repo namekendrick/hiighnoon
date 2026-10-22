@@ -1,0 +1,40 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "ui": "tui",
+  "globalPassThroughEnv": [
+    "BETTER_AUTH_SECRET",
+    "BETTER_AUTH_URL",
+    "VERCEL_ENV",
+    "VERCEL_URL",
+    "VERCEL_BRANCH_URL",
+    "DATABASE_URL",
+    "RESEND_API_KEY",
+    "RESEND_WEBHOOK_SECRET",
+    "EMAIL_FROM_ADDRESS",
+    "NEXT_PUBLIC_APP_URL",
+    "CI",
+    "SEED_USER_EMAIL",
+    "SEED_USER_PASSWORD"
+  ],
+  "tasks": {
+    "build": {
+      "dependsOn": ["^build"],
+      "inputs": ["$TURBO_DEFAULT$", ".env*"],
+      "outputs": ["dist/**", ".next/**", "!.next/cache/**"],
+      "env": ["DATABASE_URL"]
+    },
+    "db:migrate:dev": { "cache": false, "persistent": true },
+    "db:migrate:deploy": { "cache": false },
+    "db:push": { "cache": false },
+    "db:reset": { "cache": false },
+    "db:seed": { "cache": false },
+    "dev": { "cache": false, "persistent": true },
+    "generate": { "dependsOn": ["^generate"], "cache": false },
+    "lint": { "dependsOn": ["^lint"] },
+    "test": {
+      "dependsOn": ["^build"],
+      "inputs": ["$TURBO_DEFAULT$", "vitest.config.*"],
+      "outputs": []
+    }
+  }
+}

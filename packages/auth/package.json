@@ -1,0 +1,29 @@
+{
+  "name": "@workspace/auth",
+  "version": "0.0.1",
+  "private": true,
+  "exports": {
+    ".": "./src/index.js",
+    "./auth-client": "./src/auth-client.js",
+    "./auth-utils": "./src/auth-utils.js"
+  },
+  "scripts": {
+    "lint": "eslint . --max-warnings 0",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@workspace/config": "workspace:*",
+    "@workspace/database": "workspace:*",
+    "@workspace/email": "workspace:*",
+    "better-auth": "^1.4.5"
+  },
+  "devDependencies": {
+    "@workspace/eslint-config": "workspace:*",
+    "next": "^16.1.6",
+    "vitest": "^3.2.0"
+  },
+  "peerDependencies": {
+    "next": "^16.1.6"
+  }
+}
