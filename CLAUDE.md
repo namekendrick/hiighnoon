@@ -2,6 +2,8 @@
 
 pnpm + Turborepo workspace: `apps/web` (Next.js App Router, JavaScript with JSDoc) and `packages/*`, consumed as `@workspace/<name>`. `README.md` covers setup, environment variables, and deployment; `packages/database/README.md` covers the database workflow.
 
+Commits follow `type(scope): subject` (`feat(iicebreaker): …`, `refactor(auth): …`, `docs(agents): …`).
+
 ## Commands
 
 - `pnpm lint`, `pnpm test`, `pnpm build` from the root. Lint allows zero warnings.
