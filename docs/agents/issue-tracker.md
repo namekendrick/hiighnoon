@@ -21,7 +21,7 @@ Other Linear servers can be present in the same session: the desktop app's conne
 
 ### Identifiers
 
-An issue's identifier is `<team key>-<number>`, and every tool that takes an issue accepts it in place of a UUID. Reference issues by identifier in commit messages and branch names so `/code-review` can fetch them. Once this repo has a GitHub remote, a bare `#42` is a GitHub pull-request or issue number; a Linear issue always carries its team key.
+An issue's identifier is `<team key>-<number>`, and every tool that takes an issue accepts it in place of a UUID. Reference issues by identifier in commit messages and branch names so `/code-review` can fetch them. A bare `#42` is a GitHub pull-request or issue number; a Linear issue always carries its team key.
 
 ### Workflow states
 
@@ -35,11 +35,13 @@ Labels are workspace-wide. `list_issue_labels` shows what exists; `create_issue_
 
 **PRs as a request surface: no.** _(Set to `yes` if this repo treats external PRs as feature requests; `/triage` reads this flag.)_
 
-This repo has no git remote, so there is no PR surface to triage. Every reference resolves to a Linear issue.
+The GitHub repo, `namekendrick/hiighnoon`, is private, so no outside pull requests arrive to triage. Every request resolves to a Linear issue.
 
 ## When a skill says "publish to the issue tracker"
 
 Create a Linear issue on the Kendrick Johnson team in this folder's project. Sub-issues of a spec are created with `parentId` set to the spec's identifier and `state: "Todo"`, with no assignee.
+
+When `/to-spec` runs on an existing issue, such as a brief from the project's roadmap, publish the spec into that issue instead of creating a new one: post the issue's current description as a comment, replace the description with the spec, and add the `ready-for-agent` label. The issue keeps its identifier, blocking edges, milestone and branch, and becomes the parent that `/to-tickets` and `/implement-spec` work from.
 
 ## When a skill says "fetch the relevant ticket"
 
