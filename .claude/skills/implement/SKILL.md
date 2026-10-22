@@ -10,7 +10,7 @@ Build the work a ticket describes. How this repo expresses the tracker operation
 
 ## 1. Claim the ticket
 
-Fetch the ticket and its comments. If it has a parent, fetch the parent too: the spec lives there, and so does the branch.
+Fetch the ticket and its comments, and state its title before starting. If the reference is ambiguous, ask. If it has a parent, fetch the parent too: the spec lives there, and so does the branch.
 
 **Claim first, before any other work**: assign the ticket to the dev driving it and move it to the tracker's in-progress state. The assignment is the claim, so a concurrent session skips it. If the parent has not started, move the parent to in-progress as well; it tracks the branch's whole life.
 
