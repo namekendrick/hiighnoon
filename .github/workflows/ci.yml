@@ -61,11 +61,11 @@ jobs:
         run: pnpm --filter @workspace/database run db:migrate:deploy
 
       # The seed runs outside the Next build, so CI runs it for real: its
-      # imports must resolve and it must leave one operator in one account.
+      # imports must resolve and it must create the verified login.
       - name: Seed
         run: pnpm db:seed
         env:
-          SEED_USER_EMAIL: operator@ci.example.test
+          SEED_USER_EMAIL: player@ci.example.test
           SEED_USER_PASSWORD: ci-placeholder-password
 
       # ...to exactly the schema, so `db push` finds nothing to change.

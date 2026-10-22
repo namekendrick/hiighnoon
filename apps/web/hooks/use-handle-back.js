@@ -2,13 +2,13 @@
 
 import { useRouter } from "next/navigation";
 
-import { accountRoute } from "@/constants/routes";
+import { LANDING } from "@/constants/routes";
 
-export const useHandleBack = ({ accountId }) => {
+export const useHandleBack = () => {
   const router = useRouter();
 
   function handleBack() {
-    router.push(accountRoute(accountId));
+    router.push(LANDING);
     router.refresh();
   }
 

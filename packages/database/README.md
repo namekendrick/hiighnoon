@@ -2,9 +2,9 @@
 
 Postgres via [Neon](https://neon.tech) with Prisma. Schema lives in `prisma/schema.prisma`; migrations in `prisma/migrations/`.
 
-The schema holds better-auth's tables (`User`, `AuthAccount`, `Session`, `Verification`, `TwoFactor`, `RateLimit`), the Resend suppression sink (`EmailSuppression`), and the two domain models: the **Account** (the tenant) and the **Operator** (a human whose login acts in an account).
+The schema holds better-auth's tables (`User`, `AuthAccount`, `Session`, `Verification`, `TwoFactor`, `RateLimit`) and the Resend suppression sink (`EmailSuppression`).
 
-Read-only query functions live in `src/queries/` — mutations belong in feature `server/` actions under `apps/web/features/`.
+Read-only query functions go in `src/queries/` — mutations belong in feature `server/` actions under `apps/web/features/`.
 
 ---
 
@@ -56,17 +56,17 @@ You should **not** see the same host as Vercel Production. When in doubt, open t
 
 Run from the **repo root** unless noted.
 
-| Command                                    | Target DB                         | Purpose                                                                  |
-| ------------------------------------------ | --------------------------------- | ------------------------------------------------------------------------ |
-| `pnpm db:up`                               | local                             | Start the `compose.yaml` Postgres and wait until it is healthy           |
-| `pnpm db:down`                             | local                             | Stop it, keeping its data (`docker compose down -v` deletes the data)    |
-| `pnpm db:migrate:dev`                      | local                             | Create + apply a migration while editing `schema.prisma`                 |
-| `pnpm db:migrate:deploy`                   | whatever `DATABASE_URL` points at | Apply pending migrations only (no new files) — CI uses this              |
-| `pnpm db:push`                             | local                             | Push schema without a migration file — prototyping only                  |
-| `pnpm db:reset`                            | local                             | Wipe schema, re-push, then seed                                          |
-| `pnpm db:seed`                             | local                             | Seed one verified operator with one account (`apps/web/scripts/seed.js`) |
-| `pnpm generate`                            | —                                 | Regenerate the Prisma client after editing `schema.prisma`               |
-| `pnpm --filter @workspace/database studio` | local                             | Prisma Studio GUI                                                        |
+| Command                                    | Target DB                         | Purpose                                                               |
+| ------------------------------------------ | --------------------------------- | --------------------------------------------------------------------- |
+| `pnpm db:up`                               | local                             | Start the `compose.yaml` Postgres and wait until it is healthy        |
+| `pnpm db:down`                             | local                             | Stop it, keeping its data (`docker compose down -v` deletes the data) |
+| `pnpm db:migrate:dev`                      | local                             | Create + apply a migration while editing `schema.prisma`              |
+| `pnpm db:migrate:deploy`                   | whatever `DATABASE_URL` points at | Apply pending migrations only (no new files) — CI uses this           |
+| `pnpm db:push`                             | local                             | Push schema without a migration file — prototyping only               |
+| `pnpm db:reset`                            | local                             | Wipe schema, re-push, then seed                                       |
+| `pnpm db:seed`                             | local                             | Seed one verified login (`apps/web/scripts/seed.js`)                  |
+| `pnpm generate`                            | —                                 | Regenerate the Prisma client after editing `schema.prisma`            |
+| `pnpm --filter @workspace/database studio` | local                             | Prisma Studio GUI                                                     |
 
 After editing `schema.prisma`, prefer **`db:migrate:dev`** over `db:push` so CI and production get a committed migration file.
 
@@ -88,7 +88,7 @@ Your dev DB already has the new schema after step 3. Merge does not touch your l
 ### Fresh local data
 
 1. Confirm env → your local database.
-2. `pnpm db:reset` — destroys local data only, re-seeds the seed operator.
+2. `pnpm db:reset` — destroys local data only, re-seeds the dev login.
 
 ### Pull migrations you did not write
 
@@ -170,6 +170,5 @@ local database                 preview/pr-N-* branch         production branch
 ## Related code
 
 - Prisma client: `src/client.js`
-- Account queries: `src/queries/account/index.js`
 - Seed script: `apps/web/scripts/seed.js`
 - Workflows: `.github/workflows/ci.yml`, `deploy-preview.yml`, `deploy-production.yml`, `cleanup-preview.yml`

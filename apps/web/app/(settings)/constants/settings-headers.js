@@ -9,15 +9,11 @@ export const SETTINGS_HEADERS = {
     title: "Appearance",
     description: `Choose how ${APP_NAME} looks on this device`,
   },
-  account: {
-    title: "Account",
-    description: "Rename or delete this account",
-  },
 };
 
 /** @param {string} pathname */
 export function getSettingsBasePath(pathname) {
-  return pathname.split("/")[3] || "";
+  return pathname.split("/")[2] || "";
 }
 
 /** @param {string} basePath */

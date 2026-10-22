@@ -1,6 +1,6 @@
 # Monorepo Template
 
-A pnpm + Turborepo workspace for a multi-tenant SaaS: a Next.js app with authentication, a Postgres schema, transactional email, and CI/CD to Vercel, wired together and ready to build on. Clone it, run one command, and start on product code.
+A pnpm + Turborepo workspace for a hub of daily games: a Next.js app with authentication, a Postgres schema, transactional email, and CI/CD to Vercel, wired together and ready to build on. Clone it, run one command, and start on product code.
 
 ## Stack
 
@@ -43,7 +43,7 @@ pnpm bootstrap
 pnpm dev
 ```
 
-`pnpm bootstrap` installs dependencies, creates `apps/web/.env` and `packages/database/.env` from their examples, fills in what it can (a random `BETTER_AUTH_SECRET`, localhost URLs, a seed login), starts Postgres from `compose.yaml` and waits for it, applies the migrations, and seeds one verified user with one account. It prints the login when it finishes, and rerunning it is safe: values already in the env files stay.
+`pnpm bootstrap` installs dependencies, creates `apps/web/.env` and `packages/database/.env` from their examples, fills in what it can (a random `BETTER_AUTH_SECRET`, localhost URLs, a seed login), starts Postgres from `compose.yaml` and waits for it, applies the migrations, and seeds one verified login. It prints the login when it finishes, and rerunning it is safe: values already in the env files stay.
 
 Sign in at http://localhost:3000/login as `dev@example.com` with `devpassword` (change `SEED_USER_EMAIL` and `SEED_USER_PASSWORD` in `apps/web/.env` and rerun `pnpm db:seed` for a different login). The seed user is already verified, so signing in sends no email. Signing up a new user sends a verification email through Resend, so set `RESEND_API_KEY` and `EMAIL_FROM_ADDRESS` before trying that flow.
 
@@ -69,7 +69,7 @@ The same steps, for when you want to run them yourself:
 
 1. **Name it.** Set `APP_NAME` in `packages/config/src/index.js`. Page titles, emails, the wordmark, and better-auth's app name read from there. Rename the root `package.json` as well.
 2. **Brand it.** Replace the mark in `packages/ui/src/icons/brand-mark.jsx`, the favicon `apps/web/app/icon.svg`, and `apps/web/app/apple-icon.png`. The palette sits at the top of `packages/ui/src/styles/globals.css`; the font is loaded in `apps/web/app/layout.jsx`.
-3. **Model your domain.** The schema ships with better-auth's tables plus `Account` (the tenant) and `Operator` (a user acting in an account). Extend it with `pnpm db:migrate:dev`.
+3. **Model your domain.** The schema ships with better-auth's tables and `EmailSuppression`, which the Resend webhook fills. Extend it with `pnpm db:migrate:dev`.
 4. **Deploy it.** Add the GitHub secrets listed under Deployment and set the runtime variables on the Vercel project.
 
 ## Environment variables
@@ -104,7 +104,7 @@ Run from the repo root; Turborepo fans the package-level ones out to the package
 | `pnpm db:migrate:dev`    | Create and apply a migration from schema changes        |
 | `pnpm db:migrate:deploy` | Apply pending migrations                                |
 | `pnpm db:push`           | Push the schema without a migration file (prototyping)  |
-| `pnpm db:seed`           | Seed the operator and their account                     |
+| `pnpm db:seed`           | Seed the dev login                                      |
 | `pnpm db:reset`          | Wipe the local database, push the schema, seed          |
 
 `packages/database/README.md` covers the Neon branch layout and the migration workflow in depth.

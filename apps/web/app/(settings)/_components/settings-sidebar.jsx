@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Building2, ChevronLeft, Palette, User } from "lucide-react";
+import { ChevronLeft, Palette, User } from "lucide-react";
 
 import { Button } from "@workspace/ui/components/button";
 import {
@@ -21,11 +21,10 @@ import { useHandleBack } from "@/hooks/use-handle-back";
 const SETTINGS_ENTRIES = [
   { title: "Profile", url: "profile", icon: User },
   { title: "Appearance", url: "appearance", icon: Palette },
-  { title: "Account", url: "account", icon: Building2 },
 ];
 
-export const SettingsSidebar = ({ accountId }) => {
-  const handleBack = useHandleBack({ accountId });
+export const SettingsSidebar = () => {
+  const handleBack = useHandleBack();
 
   return (
     <Sidebar variant="floating">
@@ -44,7 +43,7 @@ export const SettingsSidebar = ({ accountId }) => {
             {SETTINGS_ENTRIES.map((entry) => (
               <SidebarMenuItem key={entry.url}>
                 <SidebarMenuButton asChild tooltip={entry.title}>
-                  <Link href={settingsRoute(accountId, entry.url)}>
+                  <Link href={settingsRoute(entry.url)}>
                     <entry.icon />
                     <span>{entry.title}</span>
                   </Link>

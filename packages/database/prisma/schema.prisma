@@ -7,8 +7,6 @@ generator client {
   output   = "../generated/client"
 }
 
-// better-auth's user, plus `provisionedAt`: the once-only claim that gives a
-// new user their first Account on their first visit.
 model User {
   id               String        @id @default(cuid())
   name             String
@@ -16,11 +14,9 @@ model User {
   emailVerified    Boolean       @default(false)
   image            String?
   twoFactorEnabled Boolean?
-  provisionedAt    DateTime?
   authAccounts     AuthAccount[]
   sessions         Session[]
   twoFactor        TwoFactor?
-  operators        Operator[]
   createdAt        DateTime      @default(now())
   updatedAt        DateTime      @updatedAt
 
@@ -28,8 +24,7 @@ model User {
 }
 
 // better-auth's account table: provider links and the password credential.
-// Named so that the tenant below can carry the glossary's word; better-auth
-// is told this name through its account `modelName` option.
+// better-auth finds it under this name through its account `modelName` option.
 model AuthAccount {
   id                    String    @id @default(cuid())
   userId                String
@@ -93,27 +88,4 @@ model EmailSuppression {
   reason    String
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
-}
-
-// The tenant. It admits one or more Operators.
-model Account {
-  id        String     @id @default(cuid())
-  name      String
-  operators Operator[]
-  createdAt DateTime   @default(now())
-  updatedAt DateTime   @updatedAt
-}
-
-// A human whose login acts in an Account.
-model Operator {
-  id        String   @id @default(cuid())
-  accountId String
-  account   Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
-  userId    String
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  @@unique([accountId, userId])
-  @@index([userId])
 }

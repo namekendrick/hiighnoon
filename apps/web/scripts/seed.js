@@ -3,8 +3,6 @@ import "dotenv/config";
 import { hashPassword } from "better-auth/crypto";
 import { prisma } from "@workspace/database";
 
-import { createAccountRecord } from "../features/account/server/create-account-record.js";
-
 const email = process.env.SEED_USER_EMAIL?.trim().toLowerCase();
 const password = process.env.SEED_USER_PASSWORD;
 
@@ -46,50 +44,17 @@ async function ensureUser(email, password) {
   });
 }
 
-/**
- * Ensures the user operates in an account; a first run names it after their
- * email. Marks the user provisioned in the same transaction, so the entry page
- * treats them like any signed-up operator and never provisions a second
- * account.
- *
- * @param {{ id: string, email: string, provisionedAt: Date | null }} user
- */
-async function ensureAccount(user) {
-  const existing = await prisma.account.findFirst({
-    where: { operators: { some: { userId: user.id } } },
-    select: { id: true },
-  });
-  if (existing) return existing;
-
-  return prisma.$transaction(async (tx) => {
-    const account = await createAccountRecord(tx, {
-      name: user.email,
-      userId: user.id,
-    });
-
-    await tx.user.update({
-      where: { id: user.id },
-      data: { provisionedAt: user.provisionedAt ?? new Date() },
-    });
-
-    return account;
-  });
-}
-
 async function main() {
   if (!email || !password) {
     console.log(
-      "Seed skipped: set SEED_USER_EMAIL and SEED_USER_PASSWORD to seed one verified operator with one account.",
+      "Seed skipped: set SEED_USER_EMAIL and SEED_USER_PASSWORD to seed a verified login.",
     );
     return;
   }
 
-  const user = await ensureUser(email, password);
-  const account = await ensureAccount(user);
+  await ensureUser(email, password);
 
-  console.log(
-    `Seeded ${email} as the operator of account ${account.id}. Sign in at /login with SEED_USER_PASSWORD.`,
-  );
+  console.log(`Seeded ${email}. Sign in at /login with SEED_USER_PASSWORD.`);
 }
 
 main()

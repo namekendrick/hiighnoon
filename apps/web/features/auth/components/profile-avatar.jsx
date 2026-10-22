@@ -6,7 +6,6 @@ import {
   AvatarImage,
 } from "@workspace/ui/components/avatar";
 
-/** The operator's profile photo when their user record carries one. */
 export function ProfileAvatar({ user }) {
   return (
     <Avatar className="h-20 w-20 border shadow-sm">
