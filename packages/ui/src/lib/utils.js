@@ -1,31 +1,44 @@
 import { clsx } from "clsx";
-import { twMerge } from "tailwind-merge";
+import { extendTailwindMerge } from "tailwind-merge";
+
+// Teaches tailwind-merge the hub's non-colour tokens from globals.css, which
+// it would otherwise misread (`font-650` as a font family, `text-control` as a
+// colour, `shadow-panel` as a shadow colour) or not dedupe (`rounded-pill`).
+const twMerge = extendTailwindMerge({
+  extend: {
+    theme: {
+      "font-weight": ["550", "650", "750"],
+      tracking: ["display", "wordmark"],
+      text: ["control"],
+      radius: ["game", "game-sm", "field", "pill", "panel", "menu"],
+      shadow: ["chip", "glass", "button", "panel", "game", "game-hover"],
+      "text-shadow": ["iicebreaker"],
+      blur: ["glass"],
+      ease: ["spring", "soft"],
+      animate: ["hop", "hop-delayed", "drift"],
+    },
+    classGroups: {
+      duration: [
+        {
+          duration: ["hop", "grow", "game", "chip", "play", "settle", "sky"],
+        },
+      ],
+      delay: [{ delay: ["hop"] }],
+      "bg-image": [{ bg: ["game"] }],
+      "focus-ring": ["focus-ring"],
+    },
+    conflictingClassGroups: {
+      "focus-ring": [
+        "outline-style",
+        "outline-w",
+        "outline-color",
+        "outline-offset",
+      ],
+      "outline-style": ["focus-ring"],
+    },
+  },
+});
 
 export function cn(...inputs) {
   return twMerge(clsx(inputs));
-}
-
-/**
- * Returns "#0F1416" (ink) or "#F9FBFB" (cream) depending on which gives
- * better contrast against the given hex background color.
- *
- * Uses WCAG relative luminance so the threshold is perceptually correct.
- *
- * @param {string} hex - e.g. "#7DE19A"
- * @returns {string}
- */
-export function contrastColor(hex) {
-  const raw = hex.replace("#", "");
-  const r = parseInt(raw.slice(0, 2), 16);
-  const g = parseInt(raw.slice(2, 4), 16);
-  const b = parseInt(raw.slice(4, 6), 16);
-
-  const toLinear = (c) => {
-    const s = c / 255;
-    return s <= 0.04045 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
-  };
-
-  const L = 0.2126 * toLinear(r) + 0.7152 * toLinear(g) + 0.0722 * toLinear(b);
-
-  return L > 0.35 ? "#0F1416" : "#F9FBFB";
 }

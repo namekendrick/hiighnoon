@@ -23,6 +23,7 @@
     "dotenv": "^17.2.3"
   },
   "devDependencies": {
+    "@workspace/config": "workspace:*",
     "@workspace/eslint-config": "workspace:*",
     "prisma": "7.1.0"
   }

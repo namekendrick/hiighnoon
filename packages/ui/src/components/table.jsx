@@ -55,7 +55,7 @@ function TableHead({ className, ...props }) {
     <th
       data-slot="table-head"
       className={cn(
-        "text-muted-foreground h-9 px-2 text-left align-middle font-medium whitespace-nowrap",
+        "text-muted-foreground font-650 h-9 px-2 text-left align-middle whitespace-nowrap",
         className,
       )}
       {...props}

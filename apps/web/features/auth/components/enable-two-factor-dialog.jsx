@@ -105,7 +105,7 @@ export const EnableTwoFactorDialog = ({ open, onOpenChange, onSuccess }) => {
               {backupCodes.map((code, index) => (
                 <code
                   key={index}
-                  className="bg-background rounded border px-2 py-1 text-center font-mono text-sm"
+                  className="bg-input-bg rounded-field px-2 py-1.5 text-center font-sans text-sm"
                 >
                   {code}
                 </code>

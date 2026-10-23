@@ -72,7 +72,10 @@ export const LoginForm = () => {
         <CardTitle>Login to continue</CardTitle>
         <CardDescription className="text-center text-sm">
           Don&apos;t have an account?{" "}
-          <Link href="/signup" className="hover:text-primary underline">
+          <Link
+            href="/signup"
+            className="text-foreground underline underline-offset-4 hover:decoration-2"
+          >
             Sign up
           </Link>
         </CardDescription>

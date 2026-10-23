@@ -58,7 +58,7 @@ function EmptyTitle({ className, ...props }) {
   return (
     <div
       data-slot="empty-title"
-      className={cn("text-lg font-medium tracking-tight", className)}
+      className={cn("font-650 text-lg tracking-tight", className)}
       {...props}
     />
   );

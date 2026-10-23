@@ -16,7 +16,17 @@ const Toaster = ({ ...props }) => {
   return (
     <Sonner
       theme={theme}
-      className="toaster group"
+      // Sonner's stylesheet loads after the hub's and sets its own font,
+      // weights, description grey and black shadow, and removes the toast's
+      // outline, so these overrides need `!`.
+      className="toaster group font-sans!"
+      toastOptions={{
+        classNames: {
+          toast: "shadow-panel! focus-visible:focus-ring!",
+          title: "font-650!",
+          description: "font-550! text-muted-foreground!",
+        },
+      }}
       icons={{
         success: <CircleCheckIcon className="size-4" />,
         info: <InfoIcon className="size-4" />,
@@ -28,7 +38,7 @@ const Toaster = ({ ...props }) => {
         "--normal-bg": "var(--popover)",
         "--normal-text": "var(--popover-foreground)",
         "--normal-border": "var(--border)",
-        "--border-radius": "var(--radius)",
+        "--border-radius": "var(--r-panel)",
       }}
       {...props}
     />

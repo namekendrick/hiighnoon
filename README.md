@@ -1,6 +1,6 @@
-# Monorepo Template
+# hiighnoon
 
-A pnpm + Turborepo workspace for a hub of daily games: a Next.js app with authentication, a Postgres schema, transactional email, and CI/CD to Vercel, wired together and ready to build on. Clone it, run one command, and start on product code.
+hiighnoon is a hub of daily games, built as a pnpm + Turborepo workspace: a Next.js app with authentication, a Postgres schema, transactional email, and CI/CD to Vercel, wired together and ready to build on. Clone it, run one command, and start on product code.
 
 ## Stack
 
@@ -24,7 +24,7 @@ packages/
   config/              Product identity
   database/            Prisma schema, migrations, client, read-only queries
   email/               Resend client and the transactional emails
-  eslint-config/       Shared ESLint flat configs and the data-access guardrails
+  eslint-config/       Shared ESLint flat configs and the guardrails: data access, colors, product name
   react-query/         QueryClient setup for the browser and for server components
   ui/                  Design tokens, components, brand mark, and wordmark
 scripts/
@@ -67,8 +67,8 @@ The same steps, for when you want to run them yourself:
 
 ## Make it yours
 
-1. **Name it.** Set `APP_NAME` in `packages/config/src/index.js`. Page titles, emails, the wordmark, and better-auth's app name read from there. Rename the root `package.json` as well.
-2. **Brand it.** Replace the mark in `packages/ui/src/icons/brand-mark.jsx`, the favicon `apps/web/app/icon.svg`, and `apps/web/app/apple-icon.png`. The palette sits at the top of `packages/ui/src/styles/globals.css`; the font is loaded in `apps/web/app/layout.jsx`.
+1. **Name.** hiighnoon's name is `APP_NAME` in `packages/config/src/index.js`, the only place code spells it out: page titles, emails, the wordmark, and better-auth's app name read it, and lint fails on the name written anywhere else. The root `package.json` carries it too.
+2. **Brand.** The mark is `packages/ui/src/icons/brand-mark.jsx` and the wordmark `packages/ui/src/components/wordmark.jsx`, which draws the name's "ii" through `packages/ui/src/components/ii-word.jsx`. The favicon `apps/web/app/icon.svg` and `apps/web/app/apple-icon.png` are static files drawn from the mark, holding their own colours. The palette, type and motion tokens live in `packages/ui/src/styles/globals.css`; the fonts are loaded in `apps/web/app/layout.jsx`.
 3. **Model your domain.** The schema ships with better-auth's tables and `EmailSuppression`, which the Resend webhook fills. Extend it with `pnpm db:migrate:dev`.
 4. **Deploy it.** Add the GitHub secrets listed under Deployment and set the runtime variables on the Vercel project.
 

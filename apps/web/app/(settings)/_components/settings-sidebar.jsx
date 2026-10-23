@@ -33,11 +33,11 @@ export const SettingsSidebar = () => {
           <Button onClick={handleBack} variant="ghost" size="icon">
             <ChevronLeft className="h-4 w-4" />
           </Button>
-          <div className="font-semibold">Settings</div>
+          <h2 className="text-lg">Settings</h2>
         </div>
       </SidebarHeader>
       <SidebarSeparator className="mx-auto" />
-      <SidebarContent className="font-medium">
+      <SidebarContent className="font-650">
         <SidebarGroup>
           <SidebarMenu>
             {SETTINGS_ENTRIES.map((entry) => (

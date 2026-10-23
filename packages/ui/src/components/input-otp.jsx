@@ -24,7 +24,7 @@ function InputOTPGroup({ className, ...props }) {
   return (
     <div
       data-slot="input-otp-group"
-      className={cn("flex items-center", className)}
+      className={cn("flex items-center gap-1.5", className)}
       {...props}
     />
   );
@@ -39,7 +39,7 @@ function InputOTPSlot({ index, className, ...props }) {
       data-slot="input-otp-slot"
       data-active={isActive}
       className={cn(
-        "data-[active=true]:border-ring data-[active=true]:ring-ring/50 data-[active=true]:aria-invalid:ring-destructive/20 dark:data-[active=true]:aria-invalid:ring-destructive/40 aria-invalid:border-destructive data-[active=true]:aria-invalid:border-destructive dark:bg-input/30 border-input relative flex h-9 w-9 items-center justify-center border-y border-r text-sm shadow-xs transition-all outline-none first:rounded-l-md first:border-l last:rounded-r-md data-[active=true]:z-10 data-[active=true]:ring-[3px]",
+        "data-[active=true]:focus-ring aria-invalid:border-destructive data-[active=true]:aria-invalid:border-destructive bg-input-bg rounded-field text-control font-650 border-fg-2 relative flex h-[52px] w-10 items-center justify-center border-2 transition-colors outline-none data-[active=true]:z-10 sm:w-11",
         className,
       )}
       {...props}
@@ -57,7 +57,7 @@ function InputOTPSlot({ index, className, ...props }) {
 function InputOTPSeparator({ ...props }) {
   return (
     <div data-slot="input-otp-separator" role="separator" {...props}>
-      <MinusIcon />
+      <MinusIcon className="text-muted-foreground size-4" />
     </div>
   );
 }

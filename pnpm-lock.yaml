@@ -140,6 +140,9 @@ importers:
         specifier: ^17.2.3
         version: 17.2.3
     devDependencies:
+      '@workspace/config':
+        specifier: workspace:*
+        version: link:../config
       '@workspace/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config
@@ -190,6 +193,9 @@ importers:
       eslint:
         specifier: ^9.32.0
         version: 9.32.0(jiti@2.6.1)
+      vitest:
+        specifier: ^3.2.0
+        version: 3.2.4(@types/debug@4.1.12)(@types/node@25.3.0)(jiti@2.6.1)(lightningcss@1.30.1)(sass@1.96.0)(terser@5.46.0)(tsx@4.19.1)(yaml@2.8.4)
 
   packages/react-query:
     dependencies:
@@ -203,6 +209,9 @@ importers:
         specifier: ^19.2.1
         version: 19.2.3(react@19.2.3)
     devDependencies:
+      '@workspace/config':
+        specifier: workspace:*
+        version: link:../config
       '@workspace/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config
@@ -297,6 +306,9 @@ importers:
       tailwindcss:
         specifier: ^4.1.11
         version: 4.1.11
+      vitest:
+        specifier: ^3.2.0
+        version: 3.2.4(@types/debug@4.1.12)(@types/node@25.3.0)(jiti@2.6.1)(lightningcss@1.30.1)(sass@1.96.0)(terser@5.46.0)(tsx@4.19.1)(yaml@2.8.4)
 
 packages:
 

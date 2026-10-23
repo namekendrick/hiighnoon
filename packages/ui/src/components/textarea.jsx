@@ -16,9 +16,9 @@ function Textarea({ className, onFocus, ...props }) {
     <textarea
       data-slot="textarea"
       className={cn(
-        "placeholder:text-fg-3 selection:bg-primary selection:text-primary-foreground border-input bg-input-bg w-full min-w-0 rounded-md border px-3 py-2 text-[13px] shadow-xs transition-[color,box-shadow] outline-none disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50",
-        "focus-visible:border-border-focus focus-visible:ring-brand-tint focus-visible:ring-[3px]",
-        "aria-invalid:ring-danger/20 aria-invalid:border-danger",
+        "placeholder:text-muted-foreground bg-input-bg rounded-field text-control w-full min-w-0 border-2 border-transparent px-5 py-3 transition-colors outline-none disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50",
+        "focus-visible:focus-ring",
+        "aria-invalid:border-danger",
         className,
       )}
       onFocus={(e) => runCaretEndOnFocusHeuristic(e, onFocus)}

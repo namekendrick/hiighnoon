@@ -9,6 +9,9 @@
     "./react-internal": "./react-internal.js",
     "./guardrails": "./guardrails.js"
   },
+  "scripts": {
+    "test": "vitest run"
+  },
   "dependencies": {
     "@eslint/js": "^9.32.0",
     "@next/eslint-plugin-next": "^16.1.6",
@@ -20,6 +23,7 @@
     "globals": "^15.15.0"
   },
   "devDependencies": {
-    "eslint": "^9.32.0"
+    "eslint": "^9.32.0",
+    "vitest": "^3.2.0"
   }
 }

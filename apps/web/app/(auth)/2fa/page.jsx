@@ -113,6 +113,7 @@ export default function TwoFactorPage() {
         {!showBackupInput ? (
           <div className="flex flex-col items-center gap-6">
             <InputOTP
+              aria-label="Verification code"
               maxLength={6}
               value={code}
               onChange={setCode}
@@ -137,23 +138,25 @@ export default function TwoFactorPage() {
             >
               Verify
             </Button>
-            <div className="flex flex-col items-center gap-2 text-sm">
-              <button
+            <div className="flex flex-col items-center">
+              <Button
                 type="button"
-                className="text-muted-foreground hover:text-primary underline"
+                variant="link"
+                className="text-sm"
                 onClick={handleResendOtp}
                 disabled={isPending}
               >
                 Resend code
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
-                className="text-muted-foreground hover:text-primary underline"
+                variant="link"
+                className="text-sm"
                 onClick={() => setShowBackupInput(true)}
                 disabled={isPending}
               >
                 Use a backup code instead
-              </button>
+              </Button>
             </div>
           </div>
         ) : (
@@ -171,14 +174,15 @@ export default function TwoFactorPage() {
             >
               Verify Backup Code
             </Button>
-            <button
+            <Button
               type="button"
-              className="text-muted-foreground hover:text-primary text-center text-sm underline"
+              variant="link"
+              className="self-center text-sm"
               onClick={() => setShowBackupInput(false)}
               disabled={isPending}
             >
               Use email code instead
-            </button>
+            </Button>
           </div>
         )}
       </CardContent>

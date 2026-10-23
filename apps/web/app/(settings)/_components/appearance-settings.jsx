@@ -49,15 +49,15 @@ export const AppearanceSettings = () => {
       {THEME_OPTIONS.map(({ value, title, description, icon: Icon }) => (
         <Label
           key={value}
-          className="group bg-card hover:bg-accent/50 has-data-[state=checked]:border-brand has-data-[state=checked]:ring-brand-tint flex cursor-pointer flex-col items-start gap-4 rounded-xl border p-4 transition-[color,box-shadow] has-data-[state=checked]:ring-[3px]"
+          className="group bg-card hover:bg-accent/50 rounded-panel shadow-panel has-data-[state=checked]:ring-primary flex cursor-pointer flex-col items-start gap-4 border p-5 transition-[color,background-color,box-shadow] has-data-[state=checked]:border-transparent has-data-[state=checked]:ring-2"
         >
           <div className="flex w-full items-center justify-between">
-            <Icon className="text-muted-foreground group-has-data-[state=checked]:text-brand size-5" />
+            <Icon className="text-muted-foreground group-has-data-[state=checked]:text-foreground size-5" />
             <RadioGroupItem value={value} aria-label={title} />
           </div>
           <div className="flex flex-col gap-1">
-            <span className="text-sm font-medium">{title}</span>
-            <span className="text-muted-foreground text-xs font-normal">
+            <span className="text-sm">{title}</span>
+            <span className="text-muted-foreground font-550 text-xs">
               {description}
             </span>
           </div>

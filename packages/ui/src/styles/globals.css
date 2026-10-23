@@ -7,103 +7,78 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  /* -------- Brand palette --------------------------- */
-  --ink: #0f1416;
-  --ink-2: #161b1d;
-  --ink-3: #1e2528;
-  --ink-4: #2a3236;
-  --mint: #7de19a;
-  --mint-bright: #9cf0b4;
-  --mint-deep: #4fc97a;
-  --mint-tint: #e8f9ee;
-  --cream: #f9fbfb;
-  --paper: #f3f4f2;
-  --paper-2: #edeeeb;
+  /* The light theme's ink. Text on sun fills keeps it in dark, where ink turns
+     light and would read at 1.04:1 on the moon. */
+  --navy: #13213c;
+  --sun: #ffc93c;
+  --sun-deep: #ffa21b;
+  --pop: #ff5b3a;
+  --ink: var(--navy);
+  --ink-2: #4d5b77;
+  --surface: #fff8ec;
+  --ground: #fff3df;
+  --ground-edge: #ffe2b8;
+  --glass: rgb(255 255 255 / 0.78);
+  --cloud: rgb(255 255 255 / 0.9);
 
-  /* -------- Neutrals -------------------------------------- */
-  --n-00: #ffffff;
-  --n-05: #f9fbfb;
-  --n-10: #f3f4f2;
-  --n-20: #e8eae7;
-  --n-30: #d2d6d2;
-  --n-40: #b3b9b5;
-  --n-50: #8c928e;
-  --n-60: #6b716d;
-  --n-70: #4d5350;
-  --n-80: #2e3431;
-  --n-90: #1a1f1d;
-  --n-95: #0f1416;
+  /* Dark keeps the sky at night, with stars, whatever the hour. */
+  --sky-night-top: #0a1230;
+  --sky-night-horizon: #1f2c5c;
+  --star: rgb(255 255 255 / 0.9);
+  --star-faint: rgb(255 255 255 / 0.6);
 
-  /* -------- Semantic accent colors ------------- */
-  --c-amber: #e9b949;
-  --c-coral: #e5775c;
-  --c-rose: #d9476a;
-  --c-sky: #6faedc;
-  --c-violet: #9685d9;
-
-  /* -------- Light theme semantic surfaces ---------------- */
-  --bg: var(--paper);
-  --bg-elev: var(--n-05);
-  --bg-card: var(--n-00);
-  --bg-sunken: var(--n-10);
+  --bg: var(--ground);
+  --bg-elev: var(--surface);
+  --bg-card: var(--surface);
+  --bg-sunken: color-mix(in oklab, var(--ink) 6%, var(--surface));
   --bg-inverse: var(--ink);
+  --scrim: color-mix(in oklab, var(--ink) 50%, transparent);
 
-  --fg-1: var(--n-95);
-  --fg-2: var(--n-70);
-  --fg-3: var(--n-50);
-  --fg-4: var(--n-40);
-  --fg-inverse: var(--cream);
+  --fg-1: var(--ink);
+  --fg-2: var(--ink-2);
+  --fg-inverse: var(--surface);
 
-  --border: var(--n-20);
-  --border-strong: var(--n-30);
-  --border-focus: var(--mint-deep);
+  --border: color-mix(in oklab, var(--ink) 10%, var(--surface));
+  --border-strong: color-mix(in oklab, var(--ink) 20%, var(--surface));
 
-  /* -------- Brand color -------------------- */
-  --brand: var(--mint);
-  --brand-hover: var(--mint-bright);
-  --brand-press: var(--mint-deep);
-  --brand-tint: var(--mint-tint);
-  --on-brand: var(--ink);
+  --brand: var(--sun);
+  --brand-hover: color-mix(in oklab, var(--sun), var(--sun-deep) 30%);
+  --brand-press: color-mix(in oklab, var(--sun), var(--sun-deep) 60%);
+  --brand-tint: color-mix(in oklab, var(--sun) 30%, var(--surface));
+  --on-brand: var(--navy);
 
-  /* -------- Status --------------------------------------- */
-  --success: #2e9a55;
-  --success-bg: #e5f6eb;
-  --warning: #c2871d;
-  --warning-bg: #fbf1d9;
-  --danger: #c24a4a;
-  --danger-bg: #fbe7e5;
-  --info: #4a82c2;
-  --info-bg: #e1ecf8;
+  /* Each status colour reads at 4.5:1 or more as text on surface, ground and
+     its own tint, in both themes. */
+  --success: #05773b;
+  --success-bg: color-mix(in oklab, var(--success) 10%, var(--surface));
+  --warning: #935a03;
+  --warning-bg: color-mix(in oklab, var(--warning) 10%, var(--surface));
+  --danger: #c12c07;
+  --danger-bg: color-mix(in oklab, var(--danger) 10%, var(--surface));
+  --info: #0565be;
+  --info-bg: color-mix(in oklab, var(--info) 10%, var(--surface));
 
-  /* -------- Type scale ----------------------------------- */
-  --t-display: 72px;
-  --t-h1: 48px;
-  --t-h2: 34px;
-  --t-h3: 24px;
-  --t-h4: 18px;
-  --t-body-lg: 17px;
-  --t-body: 15px;
-  --t-body-sm: 13px;
-  --t-caption: 12px;
-  --t-micro: 11px;
+  /* Each game's colours, the same in both themes. A game gets its accent from
+     these tokens plus its `data-game` scope below. */
+  --iicebreaker-start: #2f6bff;
+  --iicebreaker-end: #79c6ff;
+  --iicebreaker-ink: #ffffff;
+  --iicebreaker-glow: rgb(47 107 255);
+  --iicebreaker-ice: #bfe8ff;
+  --iicebreaker-shadow: rgb(0 40 140 / 0.22);
 
-  --lh-tight: 1.05;
-  --lh-snug: 1.2;
+  --piicasso-start: #ffd6c6;
+  --piicasso-end: #ff86ad;
+  --piicasso-ink: #3b0d2e;
+  --piicasso-glow: rgb(255 110 150);
+  --piicasso-pink: #ff4f8b;
+  --piicasso-ochre: #ffa51f;
+
   --lh-normal: 1.45;
-  --lh-relaxed: 1.6;
 
   --tracking-tight: -0.02em;
-  --tracking-snug: -0.011em;
-  --tracking-wide: 0.04em;
   --tracking-caps: 0.08em;
 
-  --w-light: 300;
-  --w-regular: 400;
-  --w-medium: 500;
-  --w-semibold: 600;
-  --w-bold: 700;
-
-  /* -------- Spacing (4px grid) --------- */
   --s-0: 0;
   --s-1: 4px;
   --s-2: 8px;
@@ -118,186 +93,157 @@
   --s-11: 96px;
   --s-12: 128px;
 
-  /* -------- Radii ---------------------------------------- */
-  --r-1: 4px;
-  --r-2: 6px;
-  --r-3: 8px;
-  --r-4: 12px;
-  --r-5: 16px;
-  --r-6: 24px;
+  --r-game: 38px;
+  --r-game-sm: 30px;
+  --r-field: 18px;
   --r-pill: 999px;
+  --r-panel: var(--r-game-sm);
+  --r-menu: var(--r-field);
 
-  /* -------- Shadows -------------------------------------- */
-  --shadow-1: 0 1px 0 rgba(15, 20, 22, 0.04), 0 1px 2px rgba(15, 20, 22, 0.04);
-  --shadow-2: 0 1px 0 rgba(15, 20, 22, 0.04), 0 4px 12px rgba(15, 20, 22, 0.06);
-  --shadow-3: 0 1px 0 rgba(15, 20, 22, 0.04), 0 12px 32px rgba(15, 20, 22, 0.1);
-  --shadow-pop:
-    0 24px 64px -8px rgba(15, 20, 22, 0.22),
-    0 8px 24px -4px rgba(15, 20, 22, 0.1);
-  --shadow-inset:
-    inset 0 1px 0 rgba(255, 255, 255, 0.6),
-    inset 0 -1px 0 rgba(15, 20, 22, 0.04);
-  --shadow-mint-glow: 0 0 0 4px rgba(125, 225, 154, 0.18);
-  --shadow-focus-ring: 0 0 0 3px rgba(79, 201, 122, 0.32);
+  /* Shadows stay navy in both themes: ink turns light in dark and would make
+     them glow. They live here rather than in `@theme`, because Tailwind
+     misparses a shadow that a formatter has wrapped onto two lines. */
+  --lift-chip: 0 12px 26px -10px
+    color-mix(in srgb, var(--navy) 40%, transparent);
+  --lift-glass: 0 8px 24px -14px
+    color-mix(in srgb, var(--navy) 50%, transparent);
+  --lift-button: 0 10px 20px -10px
+    color-mix(in srgb, var(--navy) 60%, transparent);
+  --lift-panel:
+    0 1px 2px color-mix(in srgb, var(--navy) 6%, transparent),
+    0 18px 40px -20px color-mix(in srgb, var(--navy) 32%, transparent);
+  --lift-2xs: 0 1px color-mix(in srgb, var(--navy) 5%, transparent);
+  --lift-xs: 0 1px 2px 0 color-mix(in srgb, var(--navy) 5%, transparent);
+  --lift-sm:
+    0 1px 3px 0 color-mix(in srgb, var(--navy) 10%, transparent),
+    0 1px 2px -1px color-mix(in srgb, var(--navy) 10%, transparent);
+  --lift-md:
+    0 4px 6px -1px color-mix(in srgb, var(--navy) 10%, transparent),
+    0 2px 4px -2px color-mix(in srgb, var(--navy) 10%, transparent);
+  --lift-lg:
+    0 10px 15px -3px color-mix(in srgb, var(--navy) 10%, transparent),
+    0 4px 6px -4px color-mix(in srgb, var(--navy) 10%, transparent);
+  --lift-xl:
+    0 20px 25px -5px color-mix(in srgb, var(--navy) 10%, transparent),
+    0 8px 10px -6px color-mix(in srgb, var(--navy) 10%, transparent);
+  --lift-2xl: 0 25px 50px -12px color-mix(in srgb, var(--navy) 25%, transparent);
 
-  /* -------- Motion --------------------------------------- */
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-  --ease-snap: cubic-bezier(0.5, 1.6, 0.4, 1);
-  --dur-fast: 120ms;
-  --dur-med: 220ms;
-  --dur-slow: 420ms;
-
-  /* ============== shadcn aliases (light) ================== */
-  /* Note: --secondary/--muted/--accent use neutrals with real contrast
-     against the body (paper). --bg-sunken equals the body itself, so
-     using it directly here would make solid shadcn buttons invisible. */
   --background: var(--bg);
   --foreground: var(--fg-1);
   --card: var(--bg-card);
   --card-foreground: var(--fg-1);
   --popover: var(--bg-card);
   --popover-foreground: var(--fg-1);
-  --primary: var(--brand);
-  --primary-foreground: var(--on-brand);
-  --secondary: var(--n-20);
+  --primary: var(--ink);
+  --primary-foreground: var(--surface);
+  --secondary: color-mix(in oklab, var(--ink) 8%, var(--surface));
   --secondary-foreground: var(--fg-1);
-  --muted: var(--n-10);
+  --muted: color-mix(in oklab, var(--ink) 6%, var(--surface));
   --muted-foreground: var(--fg-2);
-  --accent: var(--n-10);
+  --accent: color-mix(in oklab, var(--ink) 8%, var(--surface));
   --accent-foreground: var(--fg-1);
   --destructive: var(--danger);
-  --destructive-foreground: var(--cream);
+  --destructive-foreground: var(--surface);
   --input: var(--border);
-  --input-bg: var(--n-00);
-  --ring: var(--border-focus);
+  --input-bg: color-mix(in oklab, var(--ink) 6%, var(--surface));
+  --ring: var(--ink);
 
-  --chart-1: var(--mint);
-  --chart-2: var(--c-sky);
-  --chart-3: var(--c-violet);
-  --chart-4: var(--c-amber);
-  --chart-5: var(--c-coral);
+  --chart-1: var(--sun);
+  --chart-2: var(--pop);
+  --chart-3: var(--ink);
+  --chart-4: var(--ink-2);
+  --chart-5: var(--sun-deep);
 
   --radius: 0.5rem;
 
   --sidebar: var(--bg-elev);
   --sidebar-foreground: var(--fg-1);
-  --sidebar-primary: var(--brand);
-  --sidebar-primary-foreground: var(--on-brand);
-  --sidebar-accent: var(--n-10);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--accent);
   --sidebar-accent-foreground: var(--fg-1);
   --sidebar-border: var(--border);
-  --sidebar-ring: var(--border-focus);
+  --sidebar-ring: var(--ring);
 }
 
 .dark {
-  --bg: var(--ink);
-  --bg-elev: var(--ink-2);
-  --bg-card: var(--ink-3);
-  --bg-sunken: #0a0e10;
-  --bg-inverse: var(--cream);
+  --sun: #f4efcf;
+  --pop: #ff7a5c;
+  --ink: #eef2ff;
+  --ink-2: #aab4d4;
+  --surface: #121a3a;
+  --ground: #0f1736;
+  --ground-edge: #22306a;
+  --glass: rgb(22 32 72 / 0.78);
+  --cloud: rgb(255 255 255 / 0.1);
 
-  --fg-1: var(--cream);
-  --fg-2: #b7bfbc;
-  --fg-3: #828a87;
-  --fg-4: #555c59;
-  --fg-inverse: var(--ink);
+  /* Ink is light in dark, so ink at 50% would lighten the page. */
+  --scrim: rgb(5 9 26 / 0.72);
 
-  --border: var(--ink-4);
-  --border-strong: #3a4347;
-  --border-focus: var(--mint);
+  --success: #62d286;
+  --warning: #f8ac3d;
+  --danger: var(--pop);
+  --info: #6eaefb;
+}
 
-  --brand: var(--mint);
-  --brand-hover: var(--mint-bright);
-  --brand-press: var(--mint-deep);
-  --brand-tint: rgba(125, 225, 154, 0.12);
-  --on-brand: var(--ink);
+/* `data-game="<slug>"` exposes that game's accent as the game tokens.
+   Outside any game, and on a game without an accent, they fall back to the
+   brand: sun to pop, with navy ink. */
+:root,
+[data-game] {
+  --game-start: var(--sun);
+  --game-end: var(--pop);
+  --game-ink: var(--on-brand);
+  --game-glow: var(--pop);
+}
 
-  --shadow-1: 0 1px 0 rgba(0, 0, 0, 0.4), 0 1px 2px rgba(0, 0, 0, 0.3);
-  --shadow-2: 0 1px 0 rgba(0, 0, 0, 0.4), 0 6px 16px rgba(0, 0, 0, 0.4);
-  --shadow-3: 0 1px 0 rgba(0, 0, 0, 0.4), 0 16px 40px rgba(0, 0, 0, 0.5);
-  --shadow-pop: 0 32px 80px rgba(0, 0, 0, 0.6);
+[data-game="iicebreaker"] {
+  --game-start: var(--iicebreaker-start);
+  --game-end: var(--iicebreaker-end);
+  --game-ink: var(--iicebreaker-ink);
+  --game-glow: var(--iicebreaker-glow);
+}
 
-  --destructive-foreground: var(--cream);
-  --input: var(--ink-4);
-  --input-bg: var(--ink-2);
-
-  /* Dark-mode shadcn alias overrides — ensure visible contrast against
-     the surfaces those tokens typically render on (body, card, sidebar). */
-  --secondary: var(--ink-3);
-  --muted: var(--ink-2);
-  --accent: var(--ink-4);
-  --sidebar-accent: var(--ink-3);
-
-  /* Status colors adjusted for dark surfaces — brighter hues + transparent tint
-     backgrounds so they read correctly against ink-family surfaces. */
-  --success: var(--mint-deep);
-  --success-bg: rgba(79, 201, 122, 0.12);
-  --warning: var(--c-amber);
-  --warning-bg: rgba(233, 185, 73, 0.1);
-  --danger: #e06060;
-  --danger-bg: rgba(224, 96, 96, 0.12);
-  --info: #82b8e8;
-  --info-bg: rgba(111, 174, 220, 0.12);
+[data-game="piicasso"] {
+  --game-start: var(--piicasso-start);
+  --game-end: var(--piicasso-end);
+  --game-ink: var(--piicasso-ink);
+  --game-glow: var(--piicasso-glow);
 }
 
 @theme inline {
-  /* -------- Raw brand colors ------------------------------ */
+  /* Clears Tailwind's palette, so only the hub's tokens generate colour
+     utilities. */
+  --color-*: initial;
+
+  --color-sun: var(--sun);
+  --color-sun-deep: var(--sun-deep);
+  --color-pop: var(--pop);
   --color-ink: var(--ink);
   --color-ink-2: var(--ink-2);
-  --color-ink-3: var(--ink-3);
-  --color-ink-4: var(--ink-4);
-  --color-mint: var(--mint);
-  --color-mint-bright: var(--mint-bright);
-  --color-mint-deep: var(--mint-deep);
-  --color-mint-tint: var(--mint-tint);
-  --color-cream: var(--cream);
-  --color-paper: var(--paper);
-  --color-paper-2: var(--paper-2);
+  --color-surface: var(--surface);
+  --color-ground: var(--ground);
+  --color-ground-edge: var(--ground-edge);
+  --color-glass: var(--glass);
+  --color-cloud: var(--cloud);
 
-  /* -------- Neutrals -------------------------------------- */
-  --color-n-00: var(--n-00);
-  --color-n-05: var(--n-05);
-  --color-n-10: var(--n-10);
-  --color-n-20: var(--n-20);
-  --color-n-30: var(--n-30);
-  --color-n-40: var(--n-40);
-  --color-n-50: var(--n-50);
-  --color-n-60: var(--n-60);
-  --color-n-70: var(--n-70);
-  --color-n-80: var(--n-80);
-  --color-n-90: var(--n-90);
-  --color-n-95: var(--n-95);
-
-  /* -------- Semantic accents ----------------------------- */
-  --color-amber: var(--c-amber);
-  --color-coral: var(--c-coral);
-  --color-rose: var(--c-rose);
-  --color-sky: var(--c-sky);
-  --color-violet: var(--c-violet);
-
-  /* -------- Semantic surfaces ---------------------------- */
   --color-bg: var(--bg);
   --color-bg-elev: var(--bg-elev);
   --color-bg-card: var(--bg-card);
   --color-bg-sunken: var(--bg-sunken);
   --color-bg-inverse: var(--bg-inverse);
+  --color-scrim: var(--scrim);
   --color-fg-1: var(--fg-1);
   --color-fg-2: var(--fg-2);
-  --color-fg-3: var(--fg-3);
-  --color-fg-4: var(--fg-4);
   --color-fg-inverse: var(--fg-inverse);
   --color-border-strong: var(--border-strong);
-  --color-border-focus: var(--border-focus);
 
-  /* -------- Brand color family --------------------------- */
   --color-brand: var(--brand);
   --color-brand-hover: var(--brand-hover);
   --color-brand-press: var(--brand-press);
   --color-brand-tint: var(--brand-tint);
   --color-on-brand: var(--on-brand);
 
-  /* -------- Status --------------------------------------- */
   --color-success: var(--success);
   --color-success-bg: var(--success-bg);
   --color-warning: var(--warning);
@@ -307,7 +253,13 @@
   --color-info: var(--info);
   --color-info-bg: var(--info-bg);
 
-  /* -------- shadcn-style aliases (preserved) ------------- */
+  --color-game-start: var(--game-start);
+  --color-game-end: var(--game-end);
+  --color-game-ink: var(--game-ink);
+  --color-game-glow: var(--game-glow);
+  --color-piicasso-pink: var(--piicasso-pink);
+  --color-piicasso-ochre: var(--piicasso-ochre);
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -342,13 +294,25 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
 
-  /* -------- Fonts (next/font sets --font-manrope on <html>) */
-  /* Every role uses the same face; change a role's face here. */
-  --font-sans: var(--font-manrope);
-  --font-display: var(--font-manrope);
-  --font-mono: var(--font-manrope);
+  /* apps/web's root layout sets --font-bricolage, --font-fredoka and
+     --font-fraunces on <html> through next/font. */
+  --font-sans: var(--font-bricolage);
+  --font-display: var(--font-bricolage);
+  --font-iicebreaker: var(--font-fredoka);
+  --font-piicasso: var(--font-fraunces);
 
-  /* -------- Radii (4-12-24 progression) ------------------ */
+  --font-weight-550: 550;
+  --font-weight-650: 650;
+  --font-weight-750: 750;
+
+  --tracking-display: -0.035em;
+  --tracking-wordmark: -0.03em;
+
+  /* Fields and pill buttons. In px because the root is 15px, and iOS zooms
+     into any field whose text computes below 16px. */
+  --text-control: 16px;
+  --text-control--line-height: var(--lh-normal);
+
   --radius-sm: 4px;
   --radius-md: 6px;
   --radius-lg: 8px;
@@ -356,37 +320,97 @@
   --radius-2xl: 16px;
   --radius-3xl: 24px;
 
-  /* -------- Shadows (tokens + shadcn aliases) ------------ */
-  --shadow-1: var(--shadow-1);
-  --shadow-2: var(--shadow-2);
-  --shadow-3: var(--shadow-3);
-  --shadow-pop: var(--shadow-pop);
-  --shadow-inset: var(--shadow-inset);
-  --shadow-mint-glow: var(--shadow-mint-glow);
-  --shadow-focus-ring: var(--shadow-focus-ring);
-  --shadow-xs: var(--shadow-1);
-  --shadow-sm: var(--shadow-1);
-  --shadow-md: var(--shadow-2);
-  --shadow-lg: var(--shadow-3);
-  --shadow-xl: var(--shadow-pop);
-  --shadow-2xl: var(--shadow-pop);
+  --radius-game: var(--r-game);
+  --radius-game-sm: var(--r-game-sm);
+  --radius-field: var(--r-field);
+  --radius-pill: var(--r-pill);
+  --radius-panel: var(--r-panel);
+  --radius-menu: var(--r-menu);
 
-  /* -------- Motion --------------------------------------- */
-  --ease-out: var(--ease-out);
-  --ease-in-out: var(--ease-in-out);
-  --ease-snap: var(--ease-snap);
-  --duration-fast: var(--dur-fast);
-  --duration-med: var(--dur-med);
-  --duration-slow: var(--dur-slow);
+  /* Tailwind's shadow scales are black, so they're cleared and only the navy
+     ones generate: the roles, then Tailwind's own sizes retinted for shadcn
+     components copied in later. */
+  --shadow-*: initial;
+  --inset-shadow-*: initial;
+  --drop-shadow-*: initial;
+  --text-shadow-*: initial;
+  --shadow-chip: var(--lift-chip);
+  --shadow-glass: var(--lift-glass);
+  --shadow-button: var(--lift-button);
+  --shadow-panel: var(--lift-panel);
+  --shadow-2xs: var(--lift-2xs);
+  --shadow-xs: var(--lift-xs);
+  --shadow-sm: var(--lift-sm);
+  --shadow-md: var(--lift-md);
+  --shadow-lg: var(--lift-lg);
+  --shadow-xl: var(--lift-xl);
+  --shadow-2xl: var(--lift-2xl);
+
+  /* Unlike the lifts, the game shadows read the game tokens, so they stay here
+     to resolve on the element inside a `data-game` scope; in `:root` they would
+     resolve once, to the fallback. Keep each shadow on one line: Tailwind
+     misparses one wrapped onto two. */
+  --shadow-game:
+    0 40px 70px -36px color-mix(in srgb, var(--game-glow) 75%, transparent),
+    inset 0 2px 0 rgb(255 255 255 / 0.4);
+  --shadow-game-hover:
+    0 56px 90px -40px color-mix(in srgb, var(--game-glow) 95%, transparent),
+    inset 0 2px 0 rgb(255 255 255 / 0.45);
+
+  --text-shadow-iicebreaker: 0 5px 0 var(--iicebreaker-shadow);
+
+  --blur-glass: 12px;
+
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-duration-hop: 520ms;
+  --transition-delay-hop: 90ms;
+  --transition-duration-grow: 400ms;
+  --transition-duration-game: 620ms;
+  --transition-duration-chip: 650ms;
+  --transition-duration-play: 600ms;
+  --transition-duration-settle: 760ms;
+  --transition-duration-sky: 1.2s;
+
+  --animate-hop: hop var(--transition-duration-hop) var(--ease-spring);
+  --animate-hop-delayed: hop var(--transition-duration-hop) var(--ease-spring)
+    var(--transition-delay-hop);
+  /* Each cloud sets its own --drift-duration and --drift-delay. */
+  --animate-drift: drift var(--drift-duration) linear var(--drift-delay)
+    infinite;
+
+  @keyframes hop {
+    45% {
+      transform: translateY(-0.18em);
+    }
+  }
+
+  @keyframes drift {
+    from {
+      transform: translateX(-35vw);
+    }
+    to {
+      transform: translateX(120vw);
+    }
+  }
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border outline-ring;
+  }
+
+  :focus-visible {
+    @apply focus-ring;
+  }
+
+  ::selection {
+    background-color: var(--brand);
+    color: var(--on-brand);
   }
 
   body {
-    @apply bg-background text-foreground font-sans;
+    @apply bg-background text-foreground font-550 font-sans;
     line-height: var(--lh-normal);
   }
 
@@ -394,13 +418,8 @@
   h2,
   h3,
   h4 {
-    font-family: var(--font-display);
-    letter-spacing: var(--tracking-snug);
+    @apply display-face;
     color: var(--fg-1);
-  }
-
-  a:hover {
-    color: var(--brand-press);
   }
 
   button,
@@ -412,37 +431,105 @@
   .text-trim {
     text-box: trim-both cap alphabetic;
   }
+
+  /* Colour and opacity may still fade, but nothing moves. Listing the
+     properties that may transition, rather than dropping `transform`, also
+     stops `translate`, `scale` and `rotate`. `!important` in the base layer
+     outranks every utility and unlayered CSS, sonner's included. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation: none !important;
+      transition-property:
+        color, background-color, border-color, outline-color,
+        text-decoration-color, fill, stroke, --tw-gradient-from,
+        --tw-gradient-via, --tw-gradient-to, --sky-top, --sky-horizon, opacity,
+        box-shadow !important;
+    }
+  }
+}
+
+@utility focus-ring {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
 }
 
 @utility eyebrow {
-  font-family: var(--font-mono);
   font-size: 11px;
-  font-weight: 500;
+  font-weight: 750;
   text-transform: uppercase;
   letter-spacing: var(--tracking-caps);
-  color: var(--fg-3);
+  color: var(--fg-2);
+}
+
+@utility display-face {
+  @apply font-display tracking-display font-extrabold font-stretch-82%;
 }
 
 @utility display-text {
-  font-family: var(--font-display);
-  font-size: var(--t-display);
-  font-weight: 400;
-  line-height: var(--lh-tight);
-  letter-spacing: -0.03em;
+  @apply display-face;
+  font-size: clamp(46px, 6.6vw, 104px);
+  line-height: 0.92;
+}
+
+@utility bg-game {
+  background-image:
+    radial-gradient(
+      120% 90% at 18% 0%,
+      rgb(255 255 255 / 0.35),
+      transparent 55%
+    ),
+    linear-gradient(165deg, var(--game-start), var(--game-end));
+}
+
+/* iicebreaker's dots. Their drop matches text-shadow-iicebreaker, so the
+   letters and dots cast one shadow. */
+@utility ice-cube {
+  background-image: linear-gradient(140deg, #ffffff, var(--iicebreaker-ice));
+  box-shadow:
+    inset 0 0 0 0.02em rgb(255 255 255 / 0.85),
+    0 5px 0 var(--iicebreaker-shadow);
+}
+
+/* The sky's colours are registered so they can ease from one hour to the
+   next: a gradient can't transition, but the colours it reads can. */
+@property --sky-top {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: transparent;
+}
+
+@property --sky-horizon {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: transparent;
+}
+
+@utility stars {
+  background-image:
+    radial-gradient(circle, var(--star) 0 1px, transparent 1.6px),
+    radial-gradient(circle, var(--star-faint) 0 0.8px, transparent 1.4px);
+  background-size:
+    150px 130px,
+    90px 70px;
+  background-position:
+    20px 30px,
+    60px 10px;
 }
 
 .prose-brand {
   --tw-prose-body: var(--fg-1);
   --tw-prose-headings: var(--fg-1);
   --tw-prose-lead: var(--fg-2);
-  --tw-prose-links: var(--brand-press);
+  --tw-prose-links: var(--fg-1);
   --tw-prose-bold: var(--fg-1);
-  --tw-prose-counters: var(--fg-3);
-  --tw-prose-bullets: var(--fg-4);
+  --tw-prose-counters: var(--fg-2);
+  --tw-prose-bullets: var(--fg-2);
   --tw-prose-hr: var(--border);
   --tw-prose-quotes: var(--fg-1);
   --tw-prose-quote-borders: var(--brand);
-  --tw-prose-captions: var(--fg-3);
+  --tw-prose-captions: var(--fg-2);
   --tw-prose-code: var(--fg-1);
   --tw-prose-pre-code: var(--fg-1);
   --tw-prose-pre-bg: var(--bg-sunken);
@@ -452,14 +539,14 @@
   --tw-prose-invert-body: var(--fg-1);
   --tw-prose-invert-headings: var(--fg-1);
   --tw-prose-invert-lead: var(--fg-2);
-  --tw-prose-invert-links: var(--brand);
+  --tw-prose-invert-links: var(--fg-1);
   --tw-prose-invert-bold: var(--fg-1);
-  --tw-prose-invert-counters: var(--fg-3);
-  --tw-prose-invert-bullets: var(--fg-4);
+  --tw-prose-invert-counters: var(--fg-2);
+  --tw-prose-invert-bullets: var(--fg-2);
   --tw-prose-invert-hr: var(--border);
   --tw-prose-invert-quotes: var(--fg-1);
   --tw-prose-invert-quote-borders: var(--brand);
-  --tw-prose-invert-captions: var(--fg-3);
+  --tw-prose-invert-captions: var(--fg-2);
   --tw-prose-invert-code: var(--fg-1);
   --tw-prose-invert-pre-code: var(--fg-1);
   --tw-prose-invert-pre-bg: var(--bg-sunken);
@@ -468,12 +555,7 @@
 }
 
 .prose-brand :where(h1, h2, h3, h4) {
-  font-family: var(--font-display);
-  letter-spacing: var(--tracking-snug);
-}
-
-.prose-brand :where(h1) {
-  letter-spacing: var(--tracking-tight);
+  @apply display-face;
 }
 
 .prose-brand :where(code, pre) {
@@ -495,7 +577,6 @@ body,
   font-size: 15px;
 }
 
-/* -------- Status shimmer ----------------------------------- */
 /* Animated left-to-right gradient sweep over status text, for working
    indicators and live progress labels. */
 .shimmer-text {
@@ -524,9 +605,9 @@ body,
   }
 }
 
+/* The hub-wide rule stops the sweep, so the still frame shows solid text. */
 @media (prefers-reduced-motion: reduce) {
   .shimmer-text {
-    animation: none;
     color: var(--muted-foreground);
     -webkit-text-fill-color: var(--muted-foreground);
   }

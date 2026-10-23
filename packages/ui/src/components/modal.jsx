@@ -23,7 +23,7 @@ export const Modal = ({ title, description, isOpen, onClose, children }) => {
         )}
       >
         <DialogHeader>
-          <DialogTitle className="line-clamp-1 text-left text-xl font-bold sm:text-2xl">
+          <DialogTitle className="line-clamp-1 text-left text-xl sm:text-2xl">
             {title}
           </DialogTitle>
           <DialogDescription>{description}</DialogDescription>

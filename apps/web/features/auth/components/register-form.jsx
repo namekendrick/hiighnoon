@@ -61,7 +61,10 @@ export const RegisterForm = () => {
         <CardTitle>Create your account to get started</CardTitle>
         <CardDescription className="text-center text-sm">
           Already have an account?{" "}
-          <Link href="/login" className="hover:text-primary underline">
+          <Link
+            href="/login"
+            className="text-foreground underline underline-offset-4 hover:decoration-2"
+          >
             Login
           </Link>
         </CardDescription>

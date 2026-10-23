@@ -64,12 +64,9 @@ export function VerifyEmailContent() {
           >
             Resend verification email
           </Button>
-          <Link
-            href="/login"
-            className="text-muted-foreground hover:text-primary text-sm underline"
-          >
-            Back to login
-          </Link>
+          <Button asChild variant="link" className="text-sm">
+            <Link href="/login">Back to login</Link>
+          </Button>
         </div>
       </CardContent>
     </Card>

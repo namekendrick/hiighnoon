@@ -75,8 +75,8 @@ function AvatarStack({ users, max = 3, size = 22, className }) {
           <AvatarFallback
             className="rounded-full font-semibold"
             style={{
-              backgroundColor: user.color ?? "var(--n-30)",
-              color: "var(--ink)",
+              backgroundColor: user.color ?? "var(--secondary)",
+              color: "var(--secondary-foreground)",
               fontSize,
             }}
           >
@@ -87,7 +87,7 @@ function AvatarStack({ users, max = 3, size = 22, className }) {
       {extra > 0 && (
         <span
           className={cn(
-            "bg-muted text-fg-2 inline-flex shrink-0 items-center justify-center rounded-full font-mono",
+            "bg-muted text-fg-2 inline-flex shrink-0 items-center justify-center rounded-full",
             ringStyle,
           )}
           style={{

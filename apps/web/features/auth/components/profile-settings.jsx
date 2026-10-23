@@ -176,9 +176,9 @@ export const ProfileSettings = ({ user }) => {
                 </FormItem>
               )}
             />
-            <div className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm">
+            <div className="bg-card rounded-panel shadow-panel flex flex-row items-center justify-between gap-4 border p-5">
               <div className="space-y-0.5">
-                <p className="text-sm leading-none font-medium">
+                <p className="font-650 text-sm leading-none">
                   Two Factor Authentication
                 </p>
                 <p className="text-muted-foreground text-sm">
