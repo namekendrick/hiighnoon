@@ -2,7 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { usePathname, useRouter } from "next/navigation";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { useForm } from "react-hook-form";
 
 import { authClient } from "@workspace/auth/auth-client";
@@ -16,6 +16,7 @@ import {
   FormMessage,
 } from "@workspace/ui/components/form";
 import { Input } from "@workspace/ui/components/input";
+import { Label } from "@workspace/ui/components/label";
 import { toast } from "@workspace/ui/components/sonner";
 import { Switch } from "@workspace/ui/components/switch";
 
@@ -30,6 +31,8 @@ export const ProfileSettings = ({ user }) => {
   const [showEnableDialog, setShowEnableDialog] = useState(false);
   const [showDisableDialog, setShowDisableDialog] = useState(false);
   const [isChangingEmail, setIsChangingEmail] = useState(false);
+  const twoFactorId = useId();
+  const twoFactorDescriptionId = useId();
 
   const { mutate: saveProfileSettings, isPending: isSavingSettings } =
     useSaveProfileSettings();
@@ -178,14 +181,17 @@ export const ProfileSettings = ({ user }) => {
             />
             <div className="bg-card rounded-panel shadow-panel flex flex-row items-center justify-between gap-4 border p-5">
               <div className="space-y-0.5">
-                <p className="font-650 text-sm leading-none">
-                  Two Factor Authentication
-                </p>
-                <p className="text-muted-foreground text-sm">
+                <Label htmlFor={twoFactorId}>Two Factor Authentication</Label>
+                <p
+                  id={twoFactorDescriptionId}
+                  className="text-muted-foreground text-sm"
+                >
                   Enable two factor authentication for your account
                 </p>
               </div>
               <Switch
+                id={twoFactorId}
+                aria-describedby={twoFactorDescriptionId}
                 checked={user?.twoFactorEnabled ?? false}
                 onCheckedChange={handleTwoFactorToggle}
               />
