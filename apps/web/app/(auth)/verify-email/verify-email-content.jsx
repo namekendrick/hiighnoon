@@ -16,6 +16,13 @@ import {
 import { toast } from "@workspace/ui/components/sonner";
 
 import { DEFAULT_LOGIN_REDIRECT } from "@/constants/routes";
+import { authErrorMessage } from "@/features/auth/lib/auth-error-message";
+
+const RESEND_ERROR_COPY = {
+  codes: { VALIDATION_ERROR: "That email address isn't valid" },
+  rateLimited: "Too many emails requested. Please try again in a few minutes.",
+  fallback: "Failed to send verification email",
+};
 
 export function VerifyEmailContent() {
   const searchParams = useSearchParams();
@@ -27,13 +34,19 @@ export function VerifyEmailContent() {
 
     setIsResending(true);
     try {
-      await authClient.sendVerificationEmail({
+      const { error } = await authClient.sendVerificationEmail({
         email,
         callbackURL: DEFAULT_LOGIN_REDIRECT,
       });
+
+      if (error) {
+        toast.error(authErrorMessage(error, RESEND_ERROR_COPY));
+        return;
+      }
+
       toast.success("Verification email sent");
     } catch {
-      toast.error("Failed to send verification email");
+      toast.error(RESEND_ERROR_COPY.fallback);
     } finally {
       setIsResending(false);
     }
@@ -42,7 +55,7 @@ export function VerifyEmailContent() {
   return (
     <Card className="flex flex-col gap-6">
       <CardHeader className="flex flex-col items-center gap-8 text-center">
-        <CardTitle>Check your email</CardTitle>
+        <CardTitle as="h1">Check your email</CardTitle>
         <CardDescription>
           {email ? (
             <>

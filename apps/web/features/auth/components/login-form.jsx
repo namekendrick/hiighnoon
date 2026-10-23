@@ -69,7 +69,7 @@ export const LoginForm = () => {
   return (
     <Card className="flex flex-col gap-10">
       <CardHeader className="text-center">
-        <CardTitle>Login to continue</CardTitle>
+        <CardTitle as="h1">Login to continue</CardTitle>
         <CardDescription className="text-center text-sm">
           Don&apos;t have an account?{" "}
           <Link

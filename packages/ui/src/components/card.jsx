@@ -28,9 +28,9 @@ function CardHeader({ className, ...props }) {
   );
 }
 
-function CardTitle({ className, ...props }) {
+function CardTitle({ className, as: Component = "div", ...props }) {
   return (
-    <div
+    <Component
       data-slot="card-title"
       className={cn("display-face leading-none", className)}
       {...props}

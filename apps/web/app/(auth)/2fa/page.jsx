@@ -22,6 +22,56 @@ import {
 import { toast } from "@workspace/ui/components/sonner";
 
 import { DEFAULT_LOGIN_REDIRECT } from "@/constants/routes";
+import { authErrorMessage } from "@/features/auth/lib/auth-error-message";
+
+const OTP_STATUS_DESCRIPTIONS = {
+  sending: "Sending verification code...",
+  sent: "A verification code has been sent to your email",
+  failed: "We couldn't send a verification code to your email",
+};
+
+const SEND_ERROR_COPY = {
+  rateLimited: "Too many codes requested. Please try again in a few minutes.",
+  fallback: "Failed to send verification code",
+};
+
+const VERIFY_ERROR_COPY = {
+  codes: {
+    INVALID_CODE: "That code is incorrect",
+    OTP_HAS_EXPIRED: "That code has expired. Please request a new one.",
+    TOO_MANY_ATTEMPTS_REQUEST_NEW_CODE:
+      "Too many attempts. Please request a new code.",
+  },
+  rateLimited: "Too many attempts. Please try again in a few seconds.",
+  fallback: "Failed to verify code",
+};
+
+const BACKUP_CODE_ERROR_COPY = {
+  codes: {
+    INVALID_BACKUP_CODE: "That backup code is incorrect or already used",
+  },
+  rateLimited: "Too many attempts. Please try again in a few seconds.",
+  fallback: "Failed to verify backup code",
+};
+
+/**
+ * Toasts a failed two-factor call. better-auth answers
+ * INVALID_TWO_FACTOR_COOKIE once the pending sign-in from the password step
+ * has expired; no code can finish it, so that error sends people back to log in.
+ *
+ * @param {{ status: number, code?: string }} error
+ * @param {import("@/features/auth/lib/auth-error-message").AuthErrorCopy} copy
+ * @param {ReturnType<typeof import("next/navigation").useRouter>} router
+ */
+function reportTwoFactorError(error, copy, router) {
+  if (error.code === "INVALID_TWO_FACTOR_COOKIE") {
+    toast.error("Your sign-in expired. Please log in again.");
+    router.replace("/login");
+    return;
+  }
+
+  toast.error(authErrorMessage(error, copy));
+}
 
 export default function TwoFactorPage() {
   const router = useRouter();
@@ -29,27 +79,42 @@ export default function TwoFactorPage() {
   const [backupCode, setBackupCode] = useState("");
   const [isPending, setIsPending] = useState(false);
   const [showBackupInput, setShowBackupInput] = useState(false);
-  const [otpSent, setOtpSent] = useState(false);
+  const [otpStatus, setOtpStatus] = useState("sending");
 
   useEffect(() => {
     const sendInitialOtp = async () => {
       try {
-        await authClient.twoFactor.sendOtp();
-        setOtpSent(true);
+        const { error } = await authClient.twoFactor.sendOtp();
+
+        if (error) {
+          reportTwoFactorError(error, SEND_ERROR_COPY, router);
+          setOtpStatus("failed");
+          return;
+        }
+
+        setOtpStatus("sent");
       } catch {
-        toast.error("Failed to send verification code");
+        toast.error(SEND_ERROR_COPY.fallback);
+        setOtpStatus("failed");
       }
     };
 
     sendInitialOtp();
-  }, []);
+  }, [router]);
 
   const handleResendOtp = async () => {
     try {
-      await authClient.twoFactor.sendOtp();
+      const { error } = await authClient.twoFactor.sendOtp();
+
+      if (error) {
+        reportTwoFactorError(error, SEND_ERROR_COPY, router);
+        return;
+      }
+
+      setOtpStatus("sent");
       toast.success("Verification code sent");
     } catch {
-      toast.error("Failed to resend code");
+      toast.error(SEND_ERROR_COPY.fallback);
     }
   };
 
@@ -61,14 +126,14 @@ export default function TwoFactorPage() {
       const { error } = await authClient.twoFactor.verifyOtp({ code });
 
       if (error) {
-        toast.error(error.message || "Invalid verification code");
+        reportTwoFactorError(error, VERIFY_ERROR_COPY, router);
         setCode("");
         return;
       }
 
       router.push(DEFAULT_LOGIN_REDIRECT);
     } catch {
-      toast.error("Something went wrong");
+      toast.error(VERIFY_ERROR_COPY.fallback);
       setCode("");
     } finally {
       setIsPending(false);
@@ -85,13 +150,13 @@ export default function TwoFactorPage() {
       });
 
       if (error) {
-        toast.error(error.message || "Invalid backup code");
+        reportTwoFactorError(error, BACKUP_CODE_ERROR_COPY, router);
         return;
       }
 
       router.push(DEFAULT_LOGIN_REDIRECT);
     } catch {
-      toast.error("Something went wrong");
+      toast.error(BACKUP_CODE_ERROR_COPY.fallback);
     } finally {
       setIsPending(false);
     }
@@ -100,13 +165,11 @@ export default function TwoFactorPage() {
   return (
     <Card className="flex flex-col gap-6">
       <CardHeader className="text-center">
-        <CardTitle>Two Factor Authentication</CardTitle>
+        <CardTitle as="h1">Two Factor Authentication</CardTitle>
         <CardDescription>
           {showBackupInput
             ? "Enter one of your backup codes to access your account"
-            : otpSent
-              ? "A verification code has been sent to your email"
-              : "Sending verification code..."}
+            : OTP_STATUS_DESCRIPTIONS[otpStatus]}
         </CardDescription>
       </CardHeader>
       <CardContent>

@@ -58,7 +58,7 @@ export const RegisterForm = () => {
   return (
     <Card className="flex flex-col gap-10">
       <CardHeader className="text-center">
-        <CardTitle>Create your account to get started</CardTitle>
+        <CardTitle as="h1">Create your account to get started</CardTitle>
         <CardDescription className="text-center text-sm">
           Already have an account?{" "}
           <Link
