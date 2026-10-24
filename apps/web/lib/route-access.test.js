@@ -35,9 +35,6 @@ describe("classifyRoute", () => {
   it.each([
     ["/api/auth/sign-in/email", "api-auth"],
     ["/login", "auth"],
-    ["/signup", "auth"],
-    ["/2fa", "auth"],
-    ["/verify-email", "auth"],
     ["/", "public"],
     ["/api/webhooks/resend", "public"],
     ["/join", "public"],
@@ -112,23 +109,27 @@ describe("resolveRouteAccess", () => {
   it.each([
     ["nobody", nobody],
     ["a guest", guest],
-  ])("lets %s reach the auth pages", (_, player) => {
+  ])("lets %s reach /login", (_, player) => {
     expect(resolveRouteAccess({ pathname: "/login", player })).toEqual({
-      kind: "pass",
-    });
-    expect(resolveRouteAccess({ pathname: "/signup", player })).toEqual({
       kind: "pass",
     });
   });
 
-  it.each(["/login", "/signup"])(
-    "sends a registered player on %s to the landing page",
-    (pathname) => {
-      expect(
-        resolveRouteAccess({ pathname, player: registeredPlayer }),
-      ).toEqual({ kind: "redirect", location: "/" });
-    },
-  );
+  it("sends a registered player on /login to the landing page", () => {
+    expect(
+      resolveRouteAccess({ pathname: "/login", player: registeredPlayer }),
+    ).toEqual({ kind: "redirect", location: "/" });
+  });
+
+  it("lets a registered player's server action on /login through, so a form left open in another tab hears why", () => {
+    expect(
+      resolveRouteAccess({
+        method: "POST",
+        pathname: "/login",
+        player: registeredPlayer,
+      }),
+    ).toEqual({ kind: "pass" });
+  });
 
   it.each([
     ["a guest", guest],
@@ -196,12 +197,6 @@ describe("shouldCreateGuest", () => {
     "/api/anything",
   ])("makes no guest for nobody on the API path %s", (pathname) => {
     expect(shouldCreateGuest({ ...pageGet(pathname), player: nobody })).toBe(
-      false,
-    );
-  });
-
-  it("makes no guest for nobody on /2fa, where a two-factor sign-in arrives without a session", () => {
-    expect(shouldCreateGuest({ ...pageGet("/2fa"), player: nobody })).toBe(
       false,
     );
   });

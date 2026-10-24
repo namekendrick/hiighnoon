@@ -50,19 +50,27 @@ export function loginRedirect(pathname, search = "") {
 }
 
 /**
- * What the proxy does with one request, given only its path and who is
- * asking: a player, or nobody.
+ * What the proxy does with one request, given only its method, its path and
+ * who is asking: a player, or nobody.
  *
- * @param {{ pathname: string, search?: string, player: Player | null }} request
+ * @param {{ method?: string, pathname: string, search?: string, player: Player | null }} request
  * @returns {RouteAccess}
  */
-export function resolveRouteAccess({ pathname, search = "", player }) {
+export function resolveRouteAccess({
+  method = "GET",
+  pathname,
+  search = "",
+  player,
+}) {
   switch (classifyRoute(pathname)) {
     case "api-auth":
     case "public":
       return { kind: "pass" };
     case "auth":
-      return isRegistered(player)
+      // A registered player's server action passes: it can't follow a
+      // redirect to another page, and the action refuses them in its own
+      // words.
+      return isRegistered(player) && method !== "POST"
         ? { kind: "redirect", location: DEFAULT_LOGIN_REDIRECT }
         : { kind: "pass" };
     default:
@@ -84,10 +92,6 @@ export function shouldCreateGuest({ method, pathname, headers, player }) {
     !player &&
     method === "GET" &&
     !covers("/api", pathname) &&
-    // A two-factor sign-in reaches /2fa without a session, and Better Auth's
-    // two-factor endpoints would act for a guest made here instead of the
-    // pending sign-in.
-    pathname !== "/2fa" &&
     !isPrefetch(headers)
   );
 }

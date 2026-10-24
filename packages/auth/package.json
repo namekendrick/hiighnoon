@@ -5,7 +5,8 @@
   "exports": {
     ".": "./src/index.js",
     "./auth-client": "./src/auth-client.js",
-    "./auth-utils": "./src/auth-utils.js"
+    "./auth-utils": "./src/auth-utils.js",
+    "./constants": "./src/constants.js"
   },
   "scripts": {
     "lint": "eslint . --max-warnings 0",
@@ -15,8 +16,7 @@
   "dependencies": {
     "@workspace/config": "workspace:*",
     "@workspace/database": "workspace:*",
-    "@workspace/email": "workspace:*",
-    "better-auth": "^1.4.5"
+    "better-auth": "^1.7.12"
   },
   "devDependencies": {
     "@workspace/eslint-config": "workspace:*",

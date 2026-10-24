@@ -34,6 +34,7 @@ export async function proxy(request) {
   }
 
   const access = resolveRouteAccess({
+    method: request.method,
     pathname: nextUrl.pathname,
     search: nextUrl.search,
     player,

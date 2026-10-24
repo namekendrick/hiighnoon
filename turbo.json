@@ -13,8 +13,7 @@
     "EMAIL_FROM_ADDRESS",
     "NEXT_PUBLIC_APP_URL",
     "CI",
-    "SEED_USER_EMAIL",
-    "SEED_USER_PASSWORD"
+    "SEED_USER_EMAIL"
   ],
   "tasks": {
     "build": {

@@ -11,7 +11,7 @@ description: "Set up this repository after a clone so pnpm dev works. Installs d
 pnpm bootstrap
 ```
 
-It runs, in order: `pnpm install`; creates `apps/web/.env` and `packages/database/.env` from their `.env.example` files when missing and fills empty values (a random `BETTER_AUTH_SECRET`, localhost URLs, the compose Postgres `DATABASE_URL`, the seed login `dev@example.com` / `devpassword`); `pnpm db:up` (Postgres 17 from `compose.yaml`, waits until healthy); `pnpm db:migrate:deploy`; `pnpm db:seed`. Values already present in the env files are kept.
+It runs, in order: `pnpm install`; creates `apps/web/.env` and `packages/database/.env` from their `.env.example` files when missing and fills empty values (a random `BETTER_AUTH_SECRET`, localhost URLs, the compose Postgres `DATABASE_URL`, the seed login `dev@example.com`); `pnpm db:up` (Postgres 17 from `compose.yaml`, waits until healthy); `pnpm db:migrate:deploy`; `pnpm db:seed`. Values already present in the env files are kept.
 
 ## If it stops
 
@@ -36,6 +36,6 @@ Never change a value the user already set in an env file, and never commit env f
 
 ## When it finishes
 
-Tell the user to run `pnpm dev`, open http://localhost:3000/login, and sign in with the seed login the script printed (also in `apps/web/.env`). Mention that sign-up emails need `RESEND_API_KEY` and `EMAIL_FROM_ADDRESS`.
+Tell the user to run `pnpm dev`, open http://localhost:3000/login, and sign in with the seed email the script printed (also in `apps/web/.env`). The sign-in code appears in the `pnpm dev` output, and also arrives by email once `RESEND_API_KEY` and `EMAIL_FROM_ADDRESS` are set.
 
 In a directory freshly copied from the template, the first Claude Code session may ask to approve the `linear-personal` server from `.mcp.json`; approving it is the only step. Its Linear sign-in is shared through `~/.mcp-auth/linear-personal`, and the Linear project for the new folder is created by the first issue write (see `docs/agents/issue-tracker.md`).

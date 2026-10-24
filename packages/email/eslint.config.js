@@ -10,9 +10,9 @@ export default [
     },
   },
   {
-    // Email clients can't read the design tokens, so the email's inline
-    // styles carry their own colors.
-    files: ["src/send-verification-email.js"],
+    // Email clients can't read the design tokens, so an email's inline styles
+    // carry their own colors.
+    files: ["src/send-sign-in-code-email.js"],
     rules: {
       "guardrails/no-color-literals": "off",
     },

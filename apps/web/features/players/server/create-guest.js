@@ -43,10 +43,8 @@ export async function createGuest() {
         returnHeaders: true,
       });
 
-    // The sign-in's reply leaves out the guest flag it just set.
-    const user = { ...response.user, isAnonymous: true };
     return {
-      player: playerFromSession({ user }),
+      player: playerFromSession({ user: response.user }),
       setCookies: responseHeaders.getSetCookie(),
     };
   } catch (error) {

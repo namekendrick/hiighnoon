@@ -2,6 +2,9 @@ import Link from "next/link";
 
 import { Button } from "@workspace/ui/components/button";
 
+import { settingsRoute } from "@/constants/routes";
+import { loginRedirect } from "@/lib/route-access";
+
 export const AddEmail = () => {
   return (
     <div className="bg-card rounded-panel shadow-panel flex flex-col gap-4 border p-5 sm:flex-row sm:items-center sm:justify-between">
@@ -12,7 +15,9 @@ export const AddEmail = () => {
         </p>
       </div>
       <Button asChild variant="outline" className="self-start sm:self-auto">
-        <Link href="/signup">Add your email</Link>
+        <Link href={loginRedirect(settingsRoute("profile"))}>
+          Add your email
+        </Link>
       </Button>
     </div>
   );

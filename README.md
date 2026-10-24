@@ -4,15 +4,15 @@ hiighnoon is a hub of daily games, built as a pnpm + Turborepo workspace: a Next
 
 ## Stack
 
-| Concern       | Choice                                                                                                                                                                           |
-| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| App           | [Next.js](https://nextjs.org) App Router, React 19, JavaScript with JSDoc types                                                                                                  |
-| UI            | [Tailwind CSS](https://tailwindcss.com) v4, shadcn-style components in `@workspace/ui`, light and dark themes via `next-themes`                                                  |
-| Auth          | [better-auth](https://www.better-auth.com): guest sessions from the first visit, email and password, email verification, two-factor by email code, database-backed rate limiting |
-| Database      | Postgres through [Prisma](https://www.prisma.io) 7 with the `pg` driver adapter; Docker locally, [Neon](https://neon.tech) branches in deployment                                |
-| Email         | [Resend](https://resend.com), with a webhook that suppresses bounced and complained addresses                                                                                    |
-| Data fetching | [TanStack Query](https://tanstack.com/query) with a request-scoped client for server components                                                                                  |
-| Delivery      | GitHub Actions: CI, a Vercel preview per pull request on its own Neon branch, production deploys from `main`                                                                     |
+| Concern       | Choice                                                                                                                                                    |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| App           | [Next.js](https://nextjs.org) App Router, React 19, JavaScript with JSDoc types                                                                           |
+| UI            | [Tailwind CSS](https://tailwindcss.com) v4, shadcn-style components in `@workspace/ui`, light and dark themes via `next-themes`                           |
+| Auth          | [better-auth](https://www.better-auth.com): guest sessions from the first visit, sign-in with a 6-digit code sent by email, database-backed rate limiting |
+| Database      | Postgres through [Prisma](https://www.prisma.io) 7 with the `pg` driver adapter; Docker locally, [Neon](https://neon.tech) branches in deployment         |
+| Email         | [Resend](https://resend.com), with a webhook that suppresses bounced and complained addresses                                                             |
+| Data fetching | [TanStack Query](https://tanstack.com/query) with a request-scoped client for server components                                                           |
+| Delivery      | GitHub Actions: CI, a Vercel preview per pull request on its own Neon branch, production deploys from `main`                                              |
 
 ## Layout
 
@@ -45,7 +45,7 @@ pnpm dev
 
 `pnpm bootstrap` installs dependencies, creates `apps/web/.env` and `packages/database/.env` from their examples, fills in what it can (a random `BETTER_AUTH_SECRET`, localhost URLs, a seed login), starts Postgres from `compose.yaml` and waits for it, applies the migrations, and seeds one verified login. It prints the login when it finishes, and rerunning it is safe: values already in the env files stay.
 
-Sign in at http://localhost:3000/login as `dev@example.com` with `devpassword` (change `SEED_USER_EMAIL` and `SEED_USER_PASSWORD` in `apps/web/.env` and rerun `pnpm db:seed` for a different login). The seed user is already verified, so signing in sends no email. Signing up a new user sends a verification email through Resend, so set `RESEND_API_KEY` and `EMAIL_FROM_ADDRESS` before trying that flow.
+Sign in at http://localhost:3000/login as `dev@example.com` (change `SEED_USER_EMAIL` in `apps/web/.env` and rerun `pnpm db:seed` for a different login). `pnpm dev` prints each sign-in code in its output, so signing in needs no email setup. Once `RESEND_API_KEY` and `EMAIL_FROM_ADDRESS` are set, the code also arrives by email.
 
 In Claude Code, `/setup` runs the same flow and works through anything that fails.
 
@@ -76,15 +76,15 @@ The same steps, for when you want to run them yourself:
 
 `apps/web/.env` is read by Next.js and the seed script, `packages/database/.env` by the Prisma CLI. Turborepo passes each variable through by name in `turbo.json`, so declare a new variable there first; ESLint flags undeclared ones.
 
-| Variable                                | Used by                                                                                |
-| --------------------------------------- | -------------------------------------------------------------------------------------- |
-| `DATABASE_URL`                          | Prisma. `pnpm bootstrap` sets the compose URL; in deployment, the pooled Neon string   |
-| `BETTER_AUTH_SECRET`                    | better-auth. At least 32 characters; `pnpm bootstrap` generates one                    |
-| `BETTER_AUTH_URL`                       | better-auth's canonical origin. Vercel previews derive theirs from `VERCEL_BRANCH_URL` |
-| `NEXT_PUBLIC_APP_URL`                   | The auth client's base URL during server rendering                                     |
-| `RESEND_API_KEY`, `EMAIL_FROM_ADDRESS`  | Outgoing email. The address is a verified Resend sender                                |
-| `RESEND_WEBHOOK_SECRET`                 | Verifies `POST /api/webhooks/resend`                                                   |
-| `SEED_USER_EMAIL`, `SEED_USER_PASSWORD` | `pnpm db:seed`, which does nothing while they are unset                                |
+| Variable                               | Used by                                                                                |
+| -------------------------------------- | -------------------------------------------------------------------------------------- |
+| `DATABASE_URL`                         | Prisma. `pnpm bootstrap` sets the compose URL; in deployment, the pooled Neon string   |
+| `BETTER_AUTH_SECRET`                   | better-auth. At least 32 characters; `pnpm bootstrap` generates one                    |
+| `BETTER_AUTH_URL`                      | better-auth's canonical origin. Vercel previews derive theirs from `VERCEL_BRANCH_URL` |
+| `NEXT_PUBLIC_APP_URL`                  | The auth client's base URL during server rendering                                     |
+| `RESEND_API_KEY`, `EMAIL_FROM_ADDRESS` | Outgoing email. The address is a verified Resend sender                                |
+| `RESEND_WEBHOOK_SECRET`                | Verifies `POST /api/webhooks/resend`                                                   |
+| `SEED_USER_EMAIL`                      | `pnpm db:seed`, which does nothing while it is unset                                   |
 
 ## Scripts
 

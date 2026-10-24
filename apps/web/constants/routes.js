@@ -5,7 +5,7 @@ export const publicRoutes = [LANDING, "/api/webhooks/resend"];
 // Each prefix, written without a trailing slash, makes its own path and every
 // path beneath it public.
 export const publicPrefixes = ["/join"];
-export const authRoutes = ["/login", "/signup", "/2fa", "/verify-email"];
+export const authRoutes = ["/login"];
 export const apiAuthPrefix = "/api/auth";
 
 export const settingsRoute = (section) => `/settings/${section}`;

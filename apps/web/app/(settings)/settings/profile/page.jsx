@@ -4,7 +4,7 @@ import { Separator } from "@workspace/ui/components/separator";
 
 import { AddEmail } from "@/features/auth/components/add-email";
 import { ProfileAvatar } from "@/features/auth/components/profile-avatar";
-import { ProfileSettings } from "@/features/auth/components/profile-settings";
+import { ProfileEmail } from "@/features/auth/components/profile-email";
 import { SignOutButton } from "@/features/auth/components/sign-out-button";
 import { DisplayNameForm } from "@/features/players/components/display-name-form";
 import {
@@ -25,17 +25,13 @@ export default async function ProfileSettingsPage() {
     );
   }
 
-  const { image, twoFactorEnabled } = await getRegisteredPlayerDetails();
+  const { image } = await getRegisteredPlayerDetails();
 
   return (
     <div className="flex flex-col gap-8">
       <ProfileAvatar image={image} displayName={player.displayName} />
       <DisplayNameForm displayName={player.displayName} />
-      <Separator />
-      <ProfileSettings
-        email={player.email}
-        twoFactorEnabled={twoFactorEnabled}
-      />
+      <ProfileEmail email={player.email} />
       <Separator />
       <div>
         <SignOutButton />

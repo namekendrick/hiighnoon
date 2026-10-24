@@ -31,17 +31,16 @@ export async function getCurrentPlayer() {
 }
 
 /**
- * A registered player's avatar image and two-factor state, from the same
- * session read as `getCurrentPlayer`, or `null` for a guest or nobody.
+ * A registered player's avatar image, from the same session read as
+ * `getCurrentPlayer`, or `null` for a guest or nobody.
  *
- * @returns {Promise<{ image: string | null, twoFactorEnabled: boolean } | null>}
+ * @returns {Promise<{ image: string | null } | null>}
  */
 export async function getRegisteredPlayerDetails() {
   const session = await readSession();
   if (!isRegistered(playerFromSession(session))) return null;
 
-  const { image, twoFactorEnabled } = session.user;
-  return { image: image ?? null, twoFactorEnabled: Boolean(twoFactorEnabled) };
+  return { image: session.user.image ?? null };
 }
 
 /**

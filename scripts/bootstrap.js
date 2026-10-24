@@ -33,7 +33,6 @@ const WEB_DEFAULTS = {
   BETTER_AUTH_URL: "http://localhost:3000",
   NEXT_PUBLIC_APP_URL: "http://localhost:3000",
   SEED_USER_EMAIL: "dev@example.com",
-  SEED_USER_PASSWORD: "devpassword",
 };
 
 function step(message) {
@@ -191,10 +190,12 @@ function main() {
 
   Start      pnpm dev
   Sign in    http://localhost:3000/login
-  Login      ${env.get("SEED_USER_EMAIL")} / ${env.get("SEED_USER_PASSWORD")}   (apps/web/.env)
+  Email      ${env.get("SEED_USER_EMAIL")}   (apps/web/.env)
   Database   ${database.url}${database.docker ? "   (pnpm db:up / pnpm db:down)" : ""}
 
-  Sign-up emails need RESEND_API_KEY and EMAIL_FROM_ADDRESS in apps/web/.env.
+  Sign in with that email and the code pnpm dev prints in its output. The code
+  also arrives by email once RESEND_API_KEY and EMAIL_FROM_ADDRESS are set in
+  apps/web/.env.
 `);
 }
 

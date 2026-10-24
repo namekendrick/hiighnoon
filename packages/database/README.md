@@ -2,7 +2,7 @@
 
 Postgres via [Neon](https://neon.tech) with Prisma. Schema lives in `prisma/schema.prisma`; migrations in `prisma/migrations/`.
 
-The schema holds better-auth's tables (`User`, `AuthAccount`, `Session`, `Verification`, `TwoFactor`, `RateLimit`) and the Resend suppression sink (`EmailSuppression`).
+The schema holds better-auth's tables (`User`, `AuthAccount`, `Session`, `Verification`, `AuthRateLimit`), the hub's own rate-limit counters (`RateLimit`) and the Resend suppression sink (`EmailSuppression`).
 
 Read-only query functions go in `src/queries/` — mutations belong in feature `server/` actions under `apps/web/features/`.
 
@@ -36,7 +36,7 @@ Prisma CLI reads `DATABASE_URL` from **`packages/database/.env`** (`prisma.confi
 
 `pnpm bootstrap` writes both files for the Postgres container in `compose.yaml` (`postgresql://app:app@localhost:5432/app`, data in the `postgres-data` volume). To use a hosted sandbox instead, paste the **`development`** branch's pooled connection string (`*-pooler.*.neon.tech`) into both files and run `pnpm bootstrap --no-docker`.
 
-The seed also reads `SEED_USER_EMAIL` and `SEED_USER_PASSWORD` from `apps/web/.env`. When either is unset the seed prints a notice and seeds nothing.
+The seed also reads `SEED_USER_EMAIL` from `apps/web/.env` and makes a verified registered player with that email, who signs in with an emailed code. When it is unset the seed prints a notice and seeds nothing.
 
 Production credentials live in Vercel Production and GitHub secrets only — never in committed env files.
 

@@ -8,28 +8,22 @@ generator client {
 }
 
 model User {
-  id               String        @id @default(cuid())
-  name             String
-  email            String
-  emailVerified    Boolean       @default(false)
-  image            String?
-  twoFactorEnabled Boolean?
-  // True for a guest. better-auth's anonymous plugin owns the field and finds
-  // it under this name.
-  isAnonymous      Boolean       @default(false)
-  displayName      String?
-  timeZone         String?
-  authAccounts     AuthAccount[]
-  sessions         Session[]
-  twoFactor        TwoFactor?
-  createdAt        DateTime      @default(now())
-  updatedAt        DateTime      @updatedAt
+  id            String        @id @default(cuid())
+  name          String
+  email         String
+  emailVerified Boolean       @default(false)
+  image         String?
+  isAnonymous   Boolean       @default(false)
+  displayName   String?
+  timeZone      String?
+  authAccounts  AuthAccount[]
+  sessions      Session[]
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
 
   @@unique([email])
 }
 
-// better-auth's account table: provider links and the password credential.
-// better-auth finds it under this name through its account `modelName` option.
 model AuthAccount {
   id                    String    @id @default(cuid())
   userId                String
@@ -45,6 +39,8 @@ model AuthAccount {
   password              String?
   createdAt             DateTime  @default(now())
   updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
 }
 
 model Session {
@@ -59,6 +55,7 @@ model Session {
   updatedAt DateTime @updatedAt
 
   @@unique([token])
+  @@index([userId])
 }
 
 model Verification {
@@ -68,16 +65,15 @@ model Verification {
   expiresAt  DateTime
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
 }
 
-model TwoFactor {
-  id          String   @id @default(cuid())
-  userId      String   @unique
-  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  secret      String?
-  backupCodes String?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+model AuthRateLimit {
+  id          String @id @default(cuid())
+  key         String @unique
+  count       Int    @default(0)
+  lastRequest BigInt @default(0)
 }
 
 model RateLimit {

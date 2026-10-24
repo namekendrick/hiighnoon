@@ -1,2 +1,1 @@
-export { sendOTPEmail } from "./send-otp-email.js";
-export { sendVerificationEmail } from "./send-verification-email.js";
+export { sendSignInCodeEmail } from "./send-sign-in-code-email.js";

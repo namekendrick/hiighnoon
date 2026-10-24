@@ -66,7 +66,6 @@ jobs:
         run: pnpm db:seed
         env:
           SEED_USER_EMAIL: player@ci.example.test
-          SEED_USER_PASSWORD: ci-placeholder-password
 
       # ...to exactly the schema, so `db push` finds nothing to change.
       - name: Check schema is in sync with migrations
