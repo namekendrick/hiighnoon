@@ -4,15 +4,15 @@ hiighnoon is a hub of daily games, built as a pnpm + Turborepo workspace: a Next
 
 ## Stack
 
-| Concern       | Choice                                                                                                                                            |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| App           | [Next.js](https://nextjs.org) App Router, React 19, JavaScript with JSDoc types                                                                   |
-| UI            | [Tailwind CSS](https://tailwindcss.com) v4, shadcn-style components in `@workspace/ui`, light and dark themes via `next-themes`                   |
-| Auth          | [better-auth](https://www.better-auth.com): email and password, email verification, two-factor by email code, database-backed rate limiting       |
-| Database      | Postgres through [Prisma](https://www.prisma.io) 7 with the `pg` driver adapter; Docker locally, [Neon](https://neon.tech) branches in deployment |
-| Email         | [Resend](https://resend.com), with a webhook that suppresses bounced and complained addresses                                                     |
-| Data fetching | [TanStack Query](https://tanstack.com/query) with a request-scoped client for server components                                                   |
-| Delivery      | GitHub Actions: CI, a Vercel preview per pull request on its own Neon branch, production deploys from `main`                                      |
+| Concern       | Choice                                                                                                                                                                           |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| App           | [Next.js](https://nextjs.org) App Router, React 19, JavaScript with JSDoc types                                                                                                  |
+| UI            | [Tailwind CSS](https://tailwindcss.com) v4, shadcn-style components in `@workspace/ui`, light and dark themes via `next-themes`                                                  |
+| Auth          | [better-auth](https://www.better-auth.com): guest sessions from the first visit, email and password, email verification, two-factor by email code, database-backed rate limiting |
+| Database      | Postgres through [Prisma](https://www.prisma.io) 7 with the `pg` driver adapter; Docker locally, [Neon](https://neon.tech) branches in deployment                                |
+| Email         | [Resend](https://resend.com), with a webhook that suppresses bounced and complained addresses                                                                                    |
+| Data fetching | [TanStack Query](https://tanstack.com/query) with a request-scoped client for server components                                                                                  |
+| Delivery      | GitHub Actions: CI, a Vercel preview per pull request on its own Neon branch, production deploys from `main`                                                                     |
 
 ## Layout
 

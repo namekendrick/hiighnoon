@@ -7,7 +7,6 @@ const optionalPassword = z
 
 export const accountSettingsSchema = z
   .object({
-    name: z.optional(z.string()),
     email: z.optional(z.email()),
     password: optionalPassword,
     newPassword: optionalPassword,

@@ -5,9 +5,13 @@ import { ThemeProvider as NextThemesProvider } from "next-themes";
 import { QueryProvider } from "@workspace/react-query";
 import { Toaster } from "@workspace/ui/components/sonner";
 
+import { DisplayNamePromptProvider } from "@/features/players/components/display-name-prompt";
+import { TimeZoneReporter } from "@/features/players/components/time-zone-reporter";
+
 export const Providers = ({ children }) => {
   return (
     <QueryProvider>
+      <TimeZoneReporter />
       <NextThemesProvider
         attribute="class"
         defaultTheme="light"
@@ -15,7 +19,7 @@ export const Providers = ({ children }) => {
         disableTransitionOnChange
         enableColorScheme
       >
-        {children}
+        <DisplayNamePromptProvider>{children}</DisplayNamePromptProvider>
         <Toaster />
       </NextThemesProvider>
     </QueryProvider>

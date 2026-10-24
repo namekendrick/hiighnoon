@@ -4,7 +4,32 @@ import {
   classifyRoute,
   loginRedirect,
   resolveRouteAccess,
+  shouldCreateGuest,
 } from "./route-access";
+
+const nobody = null;
+
+const guest = {
+  id: "guest-1",
+  isGuest: true,
+  email: "",
+  displayName: "",
+  timeZone: "",
+};
+
+const registeredPlayer = {
+  id: "player-1",
+  isGuest: false,
+  email: "ada@example.test",
+  displayName: "Ada",
+  timeZone: "Europe/London",
+};
+
+const everyone = [
+  ["nobody", nobody],
+  ["a guest", guest],
+  ["a registered player", registeredPlayer],
+];
 
 describe("classifyRoute", () => {
   it.each([
@@ -15,6 +40,9 @@ describe("classifyRoute", () => {
     ["/verify-email", "auth"],
     ["/", "public"],
     ["/api/webhooks/resend", "public"],
+    ["/join", "public"],
+    ["/join/abc", "public"],
+    ["/joined", "protected"],
     ["/settings", "protected"],
     ["/settings/profile", "protected"],
     ["/settings/appearance", "protected"],
@@ -45,81 +73,161 @@ describe("loginRedirect", () => {
 });
 
 describe("resolveRouteAccess", () => {
-  it("passes the auth API through with or without a session", () => {
-    const pathname = "/api/auth/get-session";
-
-    expect(resolveRouteAccess({ pathname, isAuthenticated: false })).toEqual({
-      kind: "pass",
-    });
-    expect(resolveRouteAccess({ pathname, isAuthenticated: true })).toEqual({
-      kind: "pass",
-    });
-  });
-
-  it("passes public routes through with or without a session", () => {
-    const pathname = "/api/webhooks/resend";
-
-    expect(resolveRouteAccess({ pathname, isAuthenticated: false })).toEqual({
-      kind: "pass",
-    });
-    expect(resolveRouteAccess({ pathname, isAuthenticated: true })).toEqual({
-      kind: "pass",
-    });
-  });
-
-  it("shows the landing page to a signed-in player and to someone who isn't signed in", () => {
-    const pathname = "/";
-
-    expect(resolveRouteAccess({ pathname, isAuthenticated: true })).toEqual({
-      kind: "pass",
-    });
-    expect(resolveRouteAccess({ pathname, isAuthenticated: false })).toEqual({
-      kind: "pass",
-    });
-  });
-
-  it("lets someone who isn't signed in reach the auth pages", () => {
+  it.each(everyone)("passes the auth API through for %s", (_, player) => {
     expect(
-      resolveRouteAccess({ pathname: "/login", isAuthenticated: false }),
+      resolveRouteAccess({ pathname: "/api/auth/get-session", player }),
     ).toEqual({ kind: "pass" });
   });
 
-  it.each(["/login", "/signup"])(
-    "sends a signed-in player on %s to the landing page",
-    (pathname) => {
-      expect(resolveRouteAccess({ pathname, isAuthenticated: true })).toEqual({
-        kind: "redirect",
-        location: "/",
+  it.each(everyone)("passes public routes through for %s", (_, player) => {
+    expect(
+      resolveRouteAccess({ pathname: "/api/webhooks/resend", player }),
+    ).toEqual({ kind: "pass" });
+  });
+
+  it.each(everyone)("shows the landing page to %s", (_, player) => {
+    expect(resolveRouteAccess({ pathname: "/", player })).toEqual({
+      kind: "pass",
+    });
+  });
+
+  it.each(everyone)(
+    "opens /join and the paths under it for %s",
+    (_, player) => {
+      expect(resolveRouteAccess({ pathname: "/join", player })).toEqual({
+        kind: "pass",
+      });
+      expect(resolveRouteAccess({ pathname: "/join/abc", player })).toEqual({
+        kind: "pass",
       });
     },
   );
 
-  it("lets a signed-in player reach a settings page", () => {
+  it("sends nobody on /joined to login, since /join covers whole segments only", () => {
+    expect(resolveRouteAccess({ pathname: "/joined", player: nobody })).toEqual(
+      { kind: "redirect", location: "/login?callbackUrl=%2Fjoined" },
+    );
+  });
+
+  it.each([
+    ["nobody", nobody],
+    ["a guest", guest],
+  ])("lets %s reach the auth pages", (_, player) => {
+    expect(resolveRouteAccess({ pathname: "/login", player })).toEqual({
+      kind: "pass",
+    });
+    expect(resolveRouteAccess({ pathname: "/signup", player })).toEqual({
+      kind: "pass",
+    });
+  });
+
+  it.each(["/login", "/signup"])(
+    "sends a registered player on %s to the landing page",
+    (pathname) => {
+      expect(
+        resolveRouteAccess({ pathname, player: registeredPlayer }),
+      ).toEqual({ kind: "redirect", location: "/" });
+    },
+  );
+
+  it.each([
+    ["a guest", guest],
+    ["a registered player", registeredPlayer],
+  ])("lets %s reach a settings page", (_, player) => {
     expect(
       resolveRouteAccess({
         pathname: "/settings/profile",
         search: "?tab=security",
-        isAuthenticated: true,
+        player,
       }),
     ).toEqual({ kind: "pass" });
   });
 
-  it("answers a signed-out request to a protected API route as unauthenticated", () => {
-    expect(
-      resolveRouteAccess({ pathname: "/api/anything", isAuthenticated: false }),
-    ).toEqual({ kind: "unauthenticated" });
-  });
+  it.each(["/api", "/api/anything"])(
+    "answers nobody on the protected API path %s as unauthenticated",
+    (pathname) => {
+      expect(resolveRouteAccess({ pathname, player: nobody })).toEqual({
+        kind: "unauthenticated",
+      });
+    },
+  );
 
-  it("sends someone who isn't signed in on a settings page to login with a callback", () => {
+  it("sends nobody on a settings page to login with the path and query in callbackUrl", () => {
     expect(
       resolveRouteAccess({
         pathname: "/settings/profile",
         search: "?tab=security",
-        isAuthenticated: false,
+        player: nobody,
       }),
     ).toEqual({
       kind: "redirect",
       location: "/login?callbackUrl=%2Fsettings%2Fprofile%3Ftab%3Dsecurity",
     });
+  });
+});
+
+describe("shouldCreateGuest", () => {
+  const pageGet = (pathname, headers = {}) => ({
+    method: "GET",
+    pathname,
+    headers: new Headers(headers),
+  });
+
+  it.each(["/", "/login", "/settings/profile", "/join/abc"])(
+    "makes a guest for nobody on a page GET to %s",
+    (pathname) => {
+      expect(shouldCreateGuest({ ...pageGet(pathname), player: nobody })).toBe(
+        true,
+      );
+    },
+  );
+
+  it.each([
+    ["a guest", guest],
+    ["a registered player", registeredPlayer],
+  ])("makes no guest for %s, who already has a session", (_, player) => {
+    expect(shouldCreateGuest({ ...pageGet("/"), player })).toBe(false);
+  });
+
+  it.each([
+    "/api",
+    "/api/auth/get-session",
+    "/api/webhooks/resend",
+    "/api/anything",
+  ])("makes no guest for nobody on the API path %s", (pathname) => {
+    expect(shouldCreateGuest({ ...pageGet(pathname), player: nobody })).toBe(
+      false,
+    );
+  });
+
+  it("makes no guest for nobody on /2fa, where a two-factor sign-in arrives without a session", () => {
+    expect(shouldCreateGuest({ ...pageGet("/2fa"), player: nobody })).toBe(
+      false,
+    );
+  });
+
+  it.each([
+    ["router prefetch", { "next-router-prefetch": "1", rsc: "1" }],
+    ["browser prefetch", { "sec-purpose": "prefetch" }],
+    ["browser prerender", { "sec-purpose": "prefetch;prerender" }],
+    ["legacy browser prefetch", { purpose: "prefetch" }],
+  ])("makes no guest for nobody's %s", (_, headers) => {
+    expect(
+      shouldCreateGuest({
+        ...pageGet("/settings/profile", headers),
+        player: nobody,
+      }),
+    ).toBe(false);
+  });
+
+  it("makes no guest for nobody's POST, such as a server action", () => {
+    expect(
+      shouldCreateGuest({
+        method: "POST",
+        pathname: "/",
+        headers: new Headers({ "next-action": "7f3a9c" }),
+        player: nobody,
+      }),
+    ).toBe(false);
   });
 });

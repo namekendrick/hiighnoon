@@ -20,12 +20,13 @@ import { Label } from "@workspace/ui/components/label";
 import { toast } from "@workspace/ui/components/sonner";
 import { Switch } from "@workspace/ui/components/switch";
 
-import { useSaveProfileSettings } from "@/features/auth/api";
+import { useChangePassword } from "@/features/auth/api";
 import { DisableTwoFactorDialog } from "@/features/auth/components/disable-two-factor-dialog";
 import { EnableTwoFactorDialog } from "@/features/auth/components/enable-two-factor-dialog";
 import { accountSettingsSchema } from "@/features/auth/schemas";
 
-export const ProfileSettings = ({ user }) => {
+/** @param {{ email: string, twoFactorEnabled: boolean }} props */
+export const ProfileSettings = ({ email, twoFactorEnabled }) => {
   const router = useRouter();
   const pathname = usePathname();
   const [showEnableDialog, setShowEnableDialog] = useState(false);
@@ -34,30 +35,27 @@ export const ProfileSettings = ({ user }) => {
   const twoFactorId = useId();
   const twoFactorDescriptionId = useId();
 
-  const { mutate: saveProfileSettings, isPending: isSavingSettings } =
-    useSaveProfileSettings();
+  const { mutate: changePassword, isPending: isChangingPassword } =
+    useChangePassword();
 
-  const isPending = isSavingSettings || isChangingEmail;
+  const isPending = isChangingPassword || isChangingEmail;
 
   const form = useForm({
     resolver: zodResolver(accountSettingsSchema),
     defaultValues: {
-      name: user.name ?? "",
-      email: user.email ?? "",
+      email,
       password: "",
       newPassword: "",
     },
   });
 
   const onSubmit = async (values) => {
-    const emailChanged = values.email && values.email !== user.email;
-    const nameOrPasswordChanged =
-      values.name !== user.name || (values.password && values.newPassword);
+    const emailChanged = values.email && values.email !== email;
+    const passwordChanged = values.password && values.newPassword;
 
     const resetForm = () =>
       form.reset({
-        name: values.name,
-        email: user.email,
+        email,
         password: "",
         newPassword: "",
       });
@@ -79,13 +77,12 @@ export const ProfileSettings = ({ user }) => {
         toast.success(`Verification email sent to ${values.email}`, {
           description: "Your email will be updated once verified.",
         });
-        form.setValue("email", user.email);
+        form.setValue("email", email);
       }
 
-      if (nameOrPasswordChanged) {
-        saveProfileSettings(
+      if (passwordChanged) {
+        changePassword(
           {
-            name: values.name,
             password: values.password,
             newPassword: values.newPassword,
           },
@@ -117,19 +114,6 @@ export const ProfileSettings = ({ user }) => {
       <Form {...form}>
         <form className="space-y-6" onSubmit={form.handleSubmit(onSubmit)}>
           <div className="space-y-6">
-            <FormField
-              control={form.control}
-              name="name"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Name</FormLabel>
-                  <FormControl>
-                    <Input {...field} disabled={isPending}></Input>
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
             <FormField
               control={form.control}
               name="email"
@@ -192,7 +176,7 @@ export const ProfileSettings = ({ user }) => {
               <Switch
                 id={twoFactorId}
                 aria-describedby={twoFactorDescriptionId}
-                checked={user?.twoFactorEnabled ?? false}
+                checked={twoFactorEnabled}
                 onCheckedChange={handleTwoFactorToggle}
               />
             </div>

@@ -1,7 +1,6 @@
 "use client";
 
 import { LogOut } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { authClient } from "@workspace/auth/auth-client";
@@ -11,7 +10,6 @@ import { toast } from "@workspace/ui/components/sonner";
 import { LANDING } from "@/constants/routes";
 
 export const SignOutButton = () => {
-  const router = useRouter();
   const [isPending, setIsPending] = useState(false);
 
   const handleSignOut = async () => {
@@ -22,15 +20,17 @@ export const SignOutButton = () => {
 
       if (error) {
         toast.error(error.message || "Failed to sign out");
+        setIsPending(false);
         return;
       }
 
-      router.push(LANDING);
-      // Clears the router cache so Back can't restore a signed-in page.
-      router.refresh();
+      // A full page load sends one request, so the proxy makes exactly one new
+      // guest, where a client navigation plus a refresh would send two and
+      // make two. It also empties the router cache of the registered
+      // player's pages.
+      window.location.assign(LANDING);
     } catch {
       toast.error("Something went wrong");
-    } finally {
       setIsPending(false);
     }
   };

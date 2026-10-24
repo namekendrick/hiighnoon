@@ -6,12 +6,13 @@ import {
   AvatarImage,
 } from "@workspace/ui/components/avatar";
 
-export function ProfileAvatar({ user }) {
+/** @param {{ image: string | null | undefined, displayName: string }} props */
+export function ProfileAvatar({ image, displayName }) {
   return (
     <Avatar className="h-20 w-20 border shadow-sm">
       <AvatarImage
-        src={user.image ?? undefined}
-        alt={user.name}
+        src={image ?? undefined}
+        alt={displayName}
         className="h-20 w-20 object-cover"
       />
       <AvatarFallback className="bg-secondary">

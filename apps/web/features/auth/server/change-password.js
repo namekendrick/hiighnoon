@@ -4,24 +4,18 @@ import { headers } from "next/headers";
 
 import { auth } from "@workspace/auth";
 import { requireAuth } from "@workspace/auth/auth-utils";
-import { prisma } from "@workspace/database";
 
 import { accountSettingsSchema } from "@/features/auth/schemas";
 import { invalidFields } from "@/lib/action-response";
 
-export const saveProfileSettings = async (values) => {
+export const changePassword = async (values) => {
   const session = await requireAuth();
   if (!session) return { status: 401, message: "Unauthorized" };
-
-  const dbUser = await prisma.user.findUnique({
-    where: { id: session.user.id },
-  });
-  if (!dbUser) return { status: 401, message: "Unauthorized" };
 
   const validatedFields = accountSettingsSchema.safeParse(values);
   if (!validatedFields.success) return invalidFields(validatedFields.error);
 
-  const { name, password, newPassword } = validatedFields.data;
+  const { password, newPassword } = validatedFields.data;
 
   try {
     if (password && newPassword) {
@@ -33,11 +27,6 @@ export const saveProfileSettings = async (values) => {
         headers: await headers(),
       });
     }
-
-    await prisma.user.update({
-      where: { id: session.user.id },
-      data: { name },
-    });
 
     return { status: 200, message: "Settings updated" };
   } catch (error) {

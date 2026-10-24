@@ -1,7 +1,7 @@
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { nextCookies } from "better-auth/next-js";
-import { twoFactor } from "better-auth/plugins";
+import { anonymous, twoFactor } from "better-auth/plugins";
 
 import { APP_NAME } from "@workspace/config";
 import { prisma } from "@workspace/database";
@@ -23,6 +23,19 @@ export const auth = betterAuth({
   database: prismaAdapter(prisma, {
     provider: "postgresql",
   }),
+  // Only the proxy makes guests, behind its rate limit. Disabled paths close
+  // the endpoint over HTTP but not to the proxy's server-side call.
+  disabledPaths: ["/sign-in/anonymous"],
+  session: {
+    // A guest lasts only as long as their session, so an idle guest keeps
+    // their player for six months instead of Better Auth's default week.
+    expiresIn: 60 * 60 * 24 * 180,
+    updateAge: 60 * 60 * 24,
+    cookieCache: {
+      enabled: true,
+      maxAge: 5 * 60,
+    },
+  },
   emailAndPassword: {
     enabled: true,
     autoSignIn: false,
@@ -45,6 +58,12 @@ export const auth = betterAuth({
     changeEmail: {
       enabled: true,
     },
+    // `input: false` makes Better Auth's own endpoints refuse to set a field,
+    // so only the hub's server code writes it, after its own checks.
+    additionalFields: {
+      displayName: { type: "string", required: false, input: false },
+      timeZone: { type: "string", required: false, input: false },
+    },
   },
   account: {
     modelName: "authAccount",
@@ -64,6 +83,14 @@ export const auth = betterAuth({
   },
   plugins: [
     nextCookies(),
+    // Ahead of twoFactor(), so a guest signing in as a two-factor player is
+    // deleted at the password step. twoFactor() withholds that player's
+    // session until the code step, which this plugin never sees, so running
+    // after it would leave the guest behind.
+    anonymous({
+      // `.invalid` is reserved, so no mail meant for a guest can reach anyone.
+      emailDomainName: "guest.invalid",
+    }),
     twoFactor({
       otpOptions: {
         async sendOTP({ user, otp }) {

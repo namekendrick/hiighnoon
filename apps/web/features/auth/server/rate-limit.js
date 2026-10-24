@@ -25,8 +25,7 @@ export async function checkRateLimit(key, { windowMs, max }) {
     });
     return true;
   } catch (error) {
-    console.error("Signup rate limit check failed", {
-      rate_limit_key: key,
+    console.error("Rate limit check failed", {
       error_message: error?.message,
     });
     return true;

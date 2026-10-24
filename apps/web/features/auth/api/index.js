@@ -1,12 +1,12 @@
 import { useMutation } from "@workspace/react-query";
 import { toast } from "@workspace/ui/components/sonner";
 
-import { saveProfileSettings } from "@/features/auth/server/save-profile-settings";
+import { changePassword } from "@/features/auth/server/change-password";
 
-export const useSaveProfileSettings = () => {
+export const useChangePassword = () => {
   return useMutation({
     mutationFn: async (values) => {
-      const response = await saveProfileSettings(values);
+      const response = await changePassword(values);
 
       if (response.status !== 200 && response.status !== 201)
         throw new Error(response.message);

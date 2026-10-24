@@ -14,6 +14,11 @@ model User {
   emailVerified    Boolean       @default(false)
   image            String?
   twoFactorEnabled Boolean?
+  // True for a guest. better-auth's anonymous plugin owns the field and finds
+  // it under this name.
+  isAnonymous      Boolean       @default(false)
+  displayName      String?
+  timeZone         String?
   authAccounts     AuthAccount[]
   sessions         Session[]
   twoFactor        TwoFactor?

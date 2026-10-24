@@ -1,11 +1,8 @@
-import { headers } from "next/headers";
-
-import { auth } from "@workspace/auth";
-
 import { Homepage } from "@/app/(home)/_components/homepage";
+import { getCurrentPlayer } from "@/features/players/server/current-player";
 
 export default async function LandingPage() {
-  const session = await auth.api.getSession({ headers: await headers() });
+  const player = await getCurrentPlayer();
 
-  return <Homepage isSignedIn={Boolean(session)} />;
+  return <Homepage player={player} />;
 }
