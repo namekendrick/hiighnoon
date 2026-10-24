@@ -1,10 +1,9 @@
 "use client";
 
 import { useLocalHour } from "@workspace/ui/hooks/use-local-hour";
+import { hourOrNoon } from "@workspace/ui/lib/local-hour";
 import { skyAt } from "@workspace/ui/lib/sky";
 import { cn } from "@workspace/ui/lib/utils";
-
-const NOON = 12;
 
 const CLOUDS = [
   { top: "9%", size: 1, duration: "110s", delay: "-30s", stillLeft: "6%" },
@@ -18,13 +17,14 @@ const CLOUDS = [
  * easing to the local sky; dark stays on the night sky with stars. Children
  * sit on top, with their text on glass or surface, never on the sky itself.
  *
- * @param {import("react").ComponentProps<"div"> & { hour?: number | null }} props
- *   `hour`, fractional, drives the sky instead of the clock.
+ * @param {import("react").ComponentProps<"div"> & {
+ *   hour?: import("@workspace/ui/lib/local-hour").LocalHour | null,
+ * }} props `hour` drives the sky instead of the clock.
  */
 function SkyBackdrop({ hour, className, style, children, ...props }) {
   const hasHour = Number.isFinite(hour);
   const localHour = useLocalHour(!hasHour);
-  const sky = skyAt(hasHour ? hour : (localHour ?? NOON));
+  const sky = skyAt(hasHour ? hour : hourOrNoon(localHour));
 
   return (
     <div

@@ -13,6 +13,7 @@ const buttonVariants = cva(
         default:
           "bg-primary text-primary-foreground shadow-button hover:bg-primary/90",
         soft: "bg-brand text-on-brand hover:bg-brand-hover active:bg-brand-press",
+        glass: "glass-pill",
         secondary:
           "bg-secondary text-secondary-foreground hover:bg-foreground/10",
         outline:

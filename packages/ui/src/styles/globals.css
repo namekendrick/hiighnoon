@@ -27,6 +27,30 @@
   --star: rgb(255 255 255 / 0.9);
   --star-faint: rgb(255 255 255 / 0.6);
 
+  /* The greeting is the only text set straight on the sky, white in both
+     themes. Alone, white reads as low as 1.6:1 on the daytime sky where it
+     sits, so the shadow darkens a halo around each letter: within 1px of a
+     letter, 95% of the halo holds 3:1 or more at every hour, at 44px on
+     phones too. */
+  --greeting: #ffffff;
+  --greeting-shadow:
+    0 0 2px color-mix(in srgb, var(--navy) 60%, transparent),
+    0 0 5px color-mix(in srgb, var(--navy) 45%, transparent),
+    0 0 12px color-mix(in srgb, var(--navy) 30%, transparent),
+    0 2px 30px color-mix(in srgb, var(--navy) 30%, transparent);
+
+  /* The landing page's sun shows only in light and its moon only in dark, so
+     neither has a dark value. */
+  --sun-arc: rgb(255 255 255 / 0.55);
+  --sun-highlight: #fffbe0;
+  --sun-rays: rgb(255 214 90 / 0.9);
+  --sun-glow:
+    0 0 0 8px rgb(255 214 90 / 0.25), 0 0 60px 18px rgb(255 200 60 / 0.5);
+  --moon-face: #fffef4;
+  --moon-shade: #e9e3c4;
+  --moon-crater: color-mix(in srgb, var(--navy) 8%, transparent);
+  --moon-glow: 0 0 50px 10px rgb(244 239 207 / 0.25);
+
   --bg: var(--ground);
   --bg-elev: var(--surface);
   --bg-card: var(--surface);
@@ -67,12 +91,68 @@
   --iicebreaker-ice: #bfe8ff;
   --iicebreaker-shadow: rgb(0 40 140 / 0.22);
 
+  /* iicebreaker's preview. An answer's "?" avatar, on mystery, turns to its
+     author's initials on lemon, candy, mint or lilac. */
+  --iicebreaker-sparkle: rgb(255 255 255 / 0.5);
+  --iicebreaker-sparkle-faint: rgb(255 255 255 / 0.33);
+  --iicebreaker-mascot-light: #ffffff;
+  --iicebreaker-mascot: #dcf4ff;
+  --iicebreaker-mascot-deep: #9fdcff;
+  --iicebreaker-mascot-face: var(--navy);
+  --iicebreaker-mascot-cheek: #ff9fbf;
+  --iicebreaker-mascot-lift:
+    inset -12px -14px 0 rgb(80 160 255 / 0.28),
+    inset 9px 9px 0 rgb(255 255 255 / 0.95),
+    0 30px 40px -18px rgb(0 30 120 / 0.5);
+  --iicebreaker-bubble: #ffffff;
+  --iicebreaker-bubble-ink: var(--navy);
+  --iicebreaker-bubble-lift: 0 12px 24px -12px rgb(0 30 120 / 0.5);
+  --iicebreaker-mystery: #e8eefc;
+  --iicebreaker-mystery-ink: #4d5b77;
+  --iicebreaker-lemon: #ffcf3d;
+  --iicebreaker-candy: #ff7aa8;
+  --iicebreaker-mint: #7cf0b8;
+  --iicebreaker-lilac: #c4b5ff;
+
   --piicasso-start: #ffd6c6;
   --piicasso-end: #ff86ad;
   --piicasso-ink: #3b0d2e;
   --piicasso-glow: rgb(255 110 150);
   --piicasso-pink: #ff4f8b;
   --piicasso-ochre: #ffa51f;
+
+  /* piicasso's preview colours, the same in both themes. Its canvases are
+     painted in colour blocks, colour fields and a swirl. */
+  --piicasso-splat-ochre: #ffb02e;
+  --piicasso-splat-teal: #7fd8cf;
+  --piicasso-frame: #ffffff;
+  --piicasso-blocks-line: #111111;
+  --piicasso-blocks-cream: #f4efe2;
+  --piicasso-blocks-red: #d8352a;
+  --piicasso-blocks-blue: #1f4fa3;
+  --piicasso-blocks-yellow: #f2c230;
+  --piicasso-fields-ground: #6d1a1d;
+  --piicasso-fields-upper: #e2552f;
+  --piicasso-fields-lower: #2b0f2e;
+  --piicasso-swirl-moon: #ffe48a;
+  --piicasso-swirl-deep: #1b3c8f;
+  --piicasso-swirl-light: #3264c6;
+  --piicasso-swirl-gold: #d9c25a;
+  --piicasso-tile: #ffffff;
+  --piicasso-tile-blank: rgb(255 255 255 / 0.55);
+
+  /* The placeholder preview's colours, the same in both themes. */
+  --toy: #ffffff;
+  --sticker: #ffffff;
+  --sticker-ink: var(--navy);
+
+  /* Status chips, the play button and a game card's kind pill sit on every
+     game's accent, so they keep these colours in both themes. White on the
+     kind pill reads at 6.5:1 or more on any accent. */
+  --chip: #ffffff;
+  --chip-ink: var(--navy);
+  --kind-pill: color-mix(in srgb, var(--navy) 70%, transparent);
+  --kind-pill-ink: #ffffff;
 
   --lh-normal: 1.45;
 
@@ -195,6 +275,14 @@
   --game-end: var(--pop);
   --game-ink: var(--on-brand);
   --game-glow: var(--pop);
+  /* A game card's text sits on this shade of the start colour rather than on
+     the gradient's light end, where white ink reads at 1.85:1 on
+     iicebreaker. The navy takes white on iicebreaker's start colour from
+     4.49:1 to 4.8:1, past AA. */
+  --game-shade: color-mix(in oklab, var(--game-start) 95%, var(--navy));
+  /* The placeholder's toys take the accent, pushed toward the game's ink,
+     which stands out from every accent. */
+  --toy-shade: color-mix(in oklab, var(--game-end) 75%, var(--game-ink));
 }
 
 [data-game="iicebreaker"] {
@@ -226,6 +314,9 @@
   --color-ground-edge: var(--ground-edge);
   --color-glass: var(--glass);
   --color-cloud: var(--cloud);
+  --color-greeting: var(--greeting);
+  --color-sun-arc: var(--sun-arc);
+  --color-sun-highlight: var(--sun-highlight);
 
   --color-bg: var(--bg);
   --color-bg-elev: var(--bg-elev);
@@ -257,8 +348,44 @@
   --color-game-end: var(--game-end);
   --color-game-ink: var(--game-ink);
   --color-game-glow: var(--game-glow);
+  --color-game-shade: var(--game-shade);
+  --color-iicebreaker-mascot-light: var(--iicebreaker-mascot-light);
+  --color-iicebreaker-mascot: var(--iicebreaker-mascot);
+  --color-iicebreaker-mascot-deep: var(--iicebreaker-mascot-deep);
+  --color-iicebreaker-mascot-face: var(--iicebreaker-mascot-face);
+  --color-iicebreaker-mascot-cheek: var(--iicebreaker-mascot-cheek);
+  --color-iicebreaker-bubble: var(--iicebreaker-bubble);
+  --color-iicebreaker-bubble-ink: var(--iicebreaker-bubble-ink);
+  --color-iicebreaker-mystery: var(--iicebreaker-mystery);
+  --color-iicebreaker-mystery-ink: var(--iicebreaker-mystery-ink);
+  --color-iicebreaker-lemon: var(--iicebreaker-lemon);
+  --color-iicebreaker-candy: var(--iicebreaker-candy);
+  --color-iicebreaker-mint: var(--iicebreaker-mint);
+  --color-iicebreaker-lilac: var(--iicebreaker-lilac);
+  --color-piicasso-ink: var(--piicasso-ink);
   --color-piicasso-pink: var(--piicasso-pink);
   --color-piicasso-ochre: var(--piicasso-ochre);
+  --color-piicasso-splat-ochre: var(--piicasso-splat-ochre);
+  --color-piicasso-splat-teal: var(--piicasso-splat-teal);
+  --color-piicasso-frame: var(--piicasso-frame);
+  --color-piicasso-blocks-line: var(--piicasso-blocks-line);
+  --color-piicasso-blocks-cream: var(--piicasso-blocks-cream);
+  --color-piicasso-blocks-red: var(--piicasso-blocks-red);
+  --color-piicasso-blocks-blue: var(--piicasso-blocks-blue);
+  --color-piicasso-blocks-yellow: var(--piicasso-blocks-yellow);
+  --color-piicasso-fields-ground: var(--piicasso-fields-ground);
+  --color-piicasso-fields-upper: var(--piicasso-fields-upper);
+  --color-piicasso-fields-lower: var(--piicasso-fields-lower);
+  --color-piicasso-tile: var(--piicasso-tile);
+  --color-piicasso-tile-blank: var(--piicasso-tile-blank);
+  --color-toy: var(--toy);
+  --color-toy-shade: var(--toy-shade);
+  --color-sticker: var(--sticker);
+  --color-sticker-ink: var(--sticker-ink);
+  --color-chip: var(--chip);
+  --color-chip-ink: var(--chip-ink);
+  --color-kind-pill: var(--kind-pill);
+  --color-kind-pill-ink: var(--kind-pill-ink);
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -345,6 +472,8 @@
   --shadow-lg: var(--lift-lg);
   --shadow-xl: var(--lift-xl);
   --shadow-2xl: var(--lift-2xl);
+  --shadow-sun: var(--sun-glow);
+  --shadow-moon: var(--moon-glow);
 
   /* Unlike the lifts, the game shadows read the game tokens, so they stay here
      to resolve on the element inside a `data-game` scope; in `:root` they would
@@ -356,8 +485,18 @@
   --shadow-game-hover:
     0 56px 90px -40px color-mix(in srgb, var(--game-glow) 95%, transparent),
     inset 0 2px 0 rgb(255 255 255 / 0.45);
+  /* prettier-ignore */
+  --shadow-toy: 0 24px 30px -16px color-mix(in srgb, var(--game-glow) 80%, transparent);
+  /* prettier-ignore */
+  --shadow-canvas: 0 18px 30px -14px color-mix(in srgb, var(--piicasso-ink) 55%, transparent);
+  /* prettier-ignore */
+  --shadow-phrase-tile: inset 0 -3px 0 color-mix(in srgb, var(--piicasso-ink) 12%, transparent);
+
+  --shadow-mascot: var(--iicebreaker-mascot-lift);
+  --shadow-bubble: var(--iicebreaker-bubble-lift);
 
   --text-shadow-iicebreaker: 0 5px 0 var(--iicebreaker-shadow);
+  --text-shadow-greeting: var(--greeting-shadow);
 
   --blur-glass: 12px;
 
@@ -369,6 +508,7 @@
   --transition-duration-game: 620ms;
   --transition-duration-chip: 650ms;
   --transition-duration-play: 600ms;
+  --transition-duration-tilt: 160ms;
   --transition-duration-settle: 760ms;
   --transition-duration-sky: 1.2s;
 
@@ -378,6 +518,30 @@
   /* Each cloud sets its own --drift-duration and --drift-delay. */
   --animate-drift: drift var(--drift-duration) linear var(--drift-delay)
     infinite;
+  --animate-mascot-bob: bob 3.2s ease-in-out infinite;
+  --animate-squish: squish 1.6s var(--ease-spring) infinite;
+  --animate-blink: blink 4.2s infinite;
+  /* Each answer sets its --answer-index. */
+  --answer-loop: 6.4s;
+  --answer-stagger: 0.4s;
+  --animate-pop-up: pop-up var(--answer-loop) var(--ease-spring)
+    calc(var(--answer-index, 0) * var(--answer-stagger)) infinite both;
+  --animate-reveal: reveal var(--answer-loop) var(--ease-spring)
+    calc(var(--answer-index, 0) * var(--answer-stagger)) infinite both;
+  /* A toy may set --bob-delay, so the toys bob out of step. */
+  --animate-bob: bob 3.6s ease-in-out var(--bob-delay, 0s) infinite;
+  --animate-wiggle: wiggle 1.8s var(--ease-spring) infinite;
+  --animate-turn: spin 30s linear infinite;
+  /* A canvas may set --bounce-delay, so the canvases bounce in turn. */
+  --animate-canvas-bounce: wiggle 2.4s var(--ease-spring)
+    var(--bounce-delay, 0s) infinite;
+  /* A hidden letter's tile flips over as its letter fades in, and blanks again
+     as it fades out. A tile may set --flip-delay, so the tiles take turns. */
+  --letter-loop: 5.6s;
+  --animate-letter-flip: letter-flip var(--letter-loop) var(--ease-spring)
+    var(--flip-delay, 0s) infinite both;
+  --animate-letter-show: letter-show var(--letter-loop) var(--ease-spring)
+    var(--flip-delay, 0s) infinite both;
 
   @keyframes hop {
     45% {
@@ -391,6 +555,114 @@
     }
     to {
       transform: translateX(120vw);
+    }
+  }
+
+  @keyframes squish {
+    0%,
+    70%,
+    100% {
+      scale: 1;
+    }
+    80% {
+      scale: 1.08 0.92;
+    }
+    90% {
+      scale: 0.96 1.05;
+    }
+  }
+
+  @keyframes blink {
+    0%,
+    92%,
+    100% {
+      scale: 1;
+    }
+    95% {
+      scale: 1 0.1;
+    }
+  }
+
+  @keyframes pop-up {
+    0% {
+      opacity: 0;
+      scale: 0.4;
+    }
+    8%,
+    86% {
+      opacity: 1;
+      scale: 1;
+    }
+    96%,
+    100% {
+      opacity: 0;
+      scale: 0.85;
+    }
+  }
+
+  /* Turns `rotate` rather than `transform`, so on the initials face it adds
+     to the half turn that keeps the face hidden until it's revealed. */
+  @keyframes reveal {
+    0%,
+    44% {
+      rotate: y 0deg;
+    }
+    52%,
+    100% {
+      rotate: y -180deg;
+    }
+  }
+
+  @keyframes bob {
+    50% {
+      transform: translateY(-10px);
+    }
+  }
+
+  @keyframes wiggle {
+    0%,
+    60%,
+    100% {
+      transform: translateY(0) rotate(0);
+    }
+    20% {
+      transform: translateY(-14px) rotate(-3deg);
+    }
+    40% {
+      transform: translateY(0) rotate(2deg);
+    }
+  }
+
+  @keyframes letter-flip {
+    0%,
+    18% {
+      transform: rotateX(0);
+      background-color: var(--piicasso-tile-blank);
+    }
+    24%,
+    86% {
+      transform: rotateX(360deg);
+      background-color: var(--piicasso-tile);
+    }
+    94%,
+    100% {
+      transform: rotateX(360deg);
+      background-color: var(--piicasso-tile-blank);
+    }
+  }
+
+  @keyframes letter-show {
+    0%,
+    20% {
+      opacity: 0;
+    }
+    24%,
+    86% {
+      opacity: 1;
+    }
+    94%,
+    100% {
+      opacity: 0;
     }
   }
 }
@@ -455,6 +727,16 @@
   outline-offset: 2px;
 }
 
+/* Lays a band of surface under the focus ring, for things on the sky: ink
+   alone vanishes against the night sky. */
+@utility focus-band {
+  @apply ring-surface ring-6;
+}
+
+@utility glass-pill {
+  @apply bg-glass text-ink shadow-glass backdrop-blur-glass rounded-pill;
+}
+
 @utility eyebrow {
   font-size: 11px;
   font-weight: 750;
@@ -492,6 +774,41 @@
     0 5px 0 var(--iicebreaker-shadow);
 }
 
+@utility sparkles {
+  background-image:
+    radial-gradient(
+      circle,
+      var(--iicebreaker-sparkle) 0 1.5px,
+      transparent 2.2px
+    ),
+    radial-gradient(
+      circle,
+      var(--iicebreaker-sparkle-faint) 0 1px,
+      transparent 1.6px
+    );
+  background-size:
+    130px 110px,
+    70px 80px;
+  background-position:
+    10px 20px,
+    40px 60px;
+}
+
+@utility bg-piicasso-swirl {
+  background-image:
+    radial-gradient(
+      circle at 70% 24%,
+      var(--piicasso-swirl-moon) 0 8%,
+      transparent 9%
+    ),
+    repeating-radial-gradient(
+      circle at 70% 24%,
+      var(--piicasso-swirl-deep) 0 6px,
+      var(--piicasso-swirl-light) 6px 10px,
+      var(--piicasso-swirl-gold) 10px 11px
+    );
+}
+
 /* The sky's colours are registered so they can ease from one hour to the
    next: a gradient can't transition, but the colours it reads can. */
 @property --sky-top {
@@ -504,6 +821,45 @@
   syntax: "<color>";
   inherits: false;
   initial-value: transparent;
+}
+
+/* The sun's progress along its arc, from 0 at the morning end to 1 at the
+   evening end, registered so it can ease: the sun takes its left and top from
+   it, so between two hours it travels along the arc rather than straight
+   across. */
+@property --sun-progress {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0.5;
+}
+
+/* Sixteen rays, cut to a ring around the sun. */
+@utility sun-rays {
+  background-image: repeating-conic-gradient(
+    var(--sun-rays) 0deg 7deg,
+    transparent 7deg 22.5deg
+  );
+  mask-image: radial-gradient(
+    circle,
+    transparent 46%,
+    black 47% 66%,
+    transparent 67%
+  );
+}
+
+@utility moon {
+  background-image:
+    radial-gradient(
+      circle at 30% 35%,
+      var(--moon-crater) 0 9%,
+      transparent 10%
+    ),
+    radial-gradient(
+      circle at 62% 62%,
+      var(--moon-crater) 0 13%,
+      transparent 14%
+    ),
+    radial-gradient(circle at 35% 30%, var(--moon-face), var(--moon-shade));
 }
 
 @utility stars {

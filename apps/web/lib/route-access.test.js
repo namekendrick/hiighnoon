@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 
+import { GAMES } from "@/features/games/lib/registry";
+
 import {
   classifyRoute,
   loginRedirect,
@@ -47,6 +49,13 @@ describe("classifyRoute", () => {
   ])("classifies %s as %s", (pathname, expected) => {
     expect(classifyRoute(pathname)).toBe(expected);
   });
+
+  it.each(GAMES.flatMap((game) => [game.path, `${game.path}/abc`]))(
+    "classifies the game path %s as public",
+    (pathname) => {
+      expect(classifyRoute(pathname)).toBe("public");
+    },
+  );
 });
 
 describe("loginRedirect", () => {
@@ -104,6 +113,29 @@ describe("resolveRouteAccess", () => {
     expect(resolveRouteAccess({ pathname: "/joined", player: nobody })).toEqual(
       { kind: "redirect", location: "/login?callbackUrl=%2Fjoined" },
     );
+  });
+
+  describe.each(GAMES.map((game) => [game.name, game]))("%s", (_, game) => {
+    it.each(everyone)(
+      "opens the game's path and the paths under it for %s",
+      (_, player) => {
+        expect(resolveRouteAccess({ pathname: game.path, player })).toEqual({
+          kind: "pass",
+        });
+        expect(
+          resolveRouteAccess({ pathname: `${game.path}/abc`, player }),
+        ).toEqual({ kind: "pass" });
+      },
+    );
+
+    it(`sends nobody on the lookalike ${game.path}s to login, since a game's path covers whole segments only`, () => {
+      expect(
+        resolveRouteAccess({ pathname: `${game.path}s`, player: nobody }),
+      ).toEqual({
+        kind: "redirect",
+        location: `/login?callbackUrl=%2F${game.slug}s`,
+      });
+    });
   });
 
   it.each([
