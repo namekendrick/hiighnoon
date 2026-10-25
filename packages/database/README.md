@@ -2,7 +2,7 @@
 
 Postgres via [Neon](https://neon.tech) with Prisma. Schema lives in `prisma/schema.prisma`; migrations in `prisma/migrations/`.
 
-The schema holds better-auth's tables (`User`, `AuthAccount`, `Session`, `Verification`, `AuthRateLimit`), the hub's own rate-limit counters (`RateLimit`) and the Resend suppression sink (`EmailSuppression`).
+The schema holds better-auth's tables (`User`, `AuthAccount`, `Session`, `Verification`, `AuthRateLimit`), the hub's own rate-limit counters (`RateLimit`), the Resend suppression sink (`EmailSuppression`), and iicebreaker's questions (`IicebreakerQuestion`), which `pnpm content:load` fills from the content schedules in `packages/content`.
 
 Read-only query functions go in `src/queries/` — mutations belong in feature `server/` actions under `apps/web/features/`.
 
@@ -12,11 +12,11 @@ Read-only query functions go in `src/queries/` — mutations belong in feature `
 
 One Neon **project**, three kinds of **branches**:
 
-| Branch                            | Lifetime    | Parent       | Who connects                                                                        |
-| --------------------------------- | ----------- | ------------ | ----------------------------------------------------------------------------------- |
-| **`production`**                  | Permanent   | —            | Vercel Production (`DATABASE_URL`), GitHub Actions migrations (`DIRECT_URL` secret) |
-| **`development`**                 | Permanent   | `production` | Optional hosted sandbox for one machine                                             |
-| **`preview/pr-{n}-{git-branch}`** | Per open PR | `production` | GitHub Actions injects URL into each Vercel preview deploy                          |
+| Branch                            | Lifetime    | Parent       | Who connects                                                                                          |
+| --------------------------------- | ----------- | ------------ | ----------------------------------------------------------------------------------------------------- |
+| **`production`**                  | Permanent   | —            | Vercel Production (`DATABASE_URL`), GitHub Actions migrations and content loads (`DIRECT_URL` secret) |
+| **`development`**                 | Permanent   | `production` | Optional hosted sandbox for one machine                                                               |
+| **`preview/pr-{n}-{git-branch}`** | Per open PR | `production` | GitHub Actions injects URL into each Vercel preview deploy                                            |
 
 ```text
 production
@@ -26,13 +26,13 @@ production
 
 Branches are isolated. Writes on one never reach another. Preview branches fork **production** (not `development`), so PR environments validate migrations against prod-shaped data — not whatever happens to be in your local sandbox.
 
-CI/CD owns preview and production deploys (`deploymentEnabled: false` in Vercel — GitHub Actions run migrations and deploy). Local commands never touch production when env is configured correctly.
+CI/CD owns preview and production deploys (`deploymentEnabled: false` in Vercel — GitHub Actions run migrations, load content and deploy). Local commands never touch production when env is configured correctly.
 
 ---
 
 ## Local environment
 
-Prisma CLI reads `DATABASE_URL` from **`packages/database/.env`** (`prisma.config.js` loads it via `dotenv/config`). The Next.js app and seed script read **`apps/web/.env`**. Both files point at the same local database.
+Prisma CLI reads `DATABASE_URL` from **`packages/database/.env`** (`prisma.config.js` loads it via `dotenv/config`). The Next.js app, the seed and the content loader read **`apps/web/.env`**. Both files point at the same local database.
 
 `pnpm bootstrap` writes both files for the Postgres container in `compose.yaml` (`postgresql://app:app@localhost:5432/app`, data in the `postgres-data` volume). To use a hosted sandbox instead, paste the **`development`** branch's pooled connection string (`*-pooler.*.neon.tech`) into both files and run `pnpm bootstrap --no-docker`.
 
@@ -63,8 +63,9 @@ Run from the **repo root** unless noted.
 | `pnpm db:migrate:dev`                      | local                             | Create + apply a migration while editing `schema.prisma`              |
 | `pnpm db:migrate:deploy`                   | whatever `DATABASE_URL` points at | Apply pending migrations only (no new files) — CI uses this           |
 | `pnpm db:push`                             | local                             | Push schema without a migration file — prototyping only               |
-| `pnpm db:reset`                            | local                             | Wipe schema, re-push, then seed                                       |
+| `pnpm db:reset`                            | local                             | Wipe schema, re-push, then seed and load content                      |
 | `pnpm db:seed`                             | local                             | Seed one verified login (`apps/web/scripts/seed.js`)                  |
+| `pnpm content:load`                        | whatever `DATABASE_URL` points at | Load every game's content (`apps/web/scripts/load-content.js`)        |
 | `pnpm generate`                            | —                                 | Regenerate the Prisma client after editing `schema.prisma`            |
 | `pnpm --filter @workspace/database studio` | local                             | Prisma Studio GUI                                                     |
 
@@ -88,7 +89,7 @@ Your dev DB already has the new schema after step 3. Merge does not touch your l
 ### Fresh local data
 
 1. Confirm env → your local database.
-2. `pnpm db:reset` — destroys local data only, re-seeds the dev login.
+2. `pnpm db:reset` — destroys local data only, re-seeds the dev login and reloads the content.
 
 ### Pull migrations you did not write
 
@@ -109,12 +110,12 @@ pnpm db:migrate:deploy   # applies pending migrations to your local database
 
 ## What CI does (you don't run these locally)
 
-| Event             | Database action                                                                                                                 |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| PR opened/updated | `ci.yml`: `db:migrate:deploy` against a throwaway Postgres service, then `db push` must report the schema already in sync       |
-| PR opened/updated | Create `preview/pr-{n}-{branch}` from **production** → `db:migrate:deploy` → deploy preview with branch-specific `DATABASE_URL` |
-| PR closed         | Delete preview Neon branch                                                                                                      |
-| Push to `main`    | `db:migrate:deploy` on **production** (via `DIRECT_URL` secret) → `vercel deploy --prod`                                        |
+| Event             | Database action                                                                                                                                                                                                      |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| PR opened/updated | `ci.yml`: `db:migrate:deploy` against a throwaway Postgres service → `db:seed` → `content:load` → a second `content:load` must report the content already in sync → `db push` must report the schema already in sync |
+| PR opened/updated | Create `preview/pr-{n}-{branch}` from **production** → `db:migrate:deploy` → `content:load` → deploy preview with branch-specific `DATABASE_URL`                                                                     |
+| PR closed         | Delete preview Neon branch                                                                                                                                                                                           |
+| Push to `main`    | `db:migrate:deploy` → `content:load` on **production** (both via `DIRECT_URL` secret) → `vercel deploy --prod`                                                                                                       |
 
 ---
 
@@ -171,4 +172,5 @@ local database                 preview/pr-N-* branch         production branch
 
 - Prisma client: `src/client.js`
 - Seed script: `apps/web/scripts/seed.js`
+- Content loader: `apps/web/scripts/load-content.js`
 - Workflows: `.github/workflows/ci.yml`, `deploy-preview.yml`, `deploy-production.yml`, `cleanup-preview.yml`

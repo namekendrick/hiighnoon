@@ -8,13 +8,16 @@ Commits follow `type(scope): subject` (`feat(iicebreaker): …`, `refactor(auth)
 
 - `pnpm lint`, `pnpm test`, `pnpm build` from the root. Lint allows zero warnings.
 - `pnpm format` runs Prettier with Tailwind class sorting.
-- `pnpm bootstrap` sets up a clone end to end: dependencies, env files, the `compose.yaml` Postgres, migrations, seed. The `/setup` skill runs it and troubleshoots.
+- `pnpm bootstrap` sets up a clone end to end: dependencies, env files, the `compose.yaml` Postgres, migrations, seed, content. The `/setup` skill runs it and troubleshoots.
+- `pnpm content:check` checks every game's content schedule and reports its runway. It reads only the files, so it needs no database, and CI runs it on every pull request.
+- `pnpm content:load` writes every game's schedule into the database, keeping each date's entry as it ran once that date has begun anywhere. It loads nothing while a schedule has problems, a second run changes nothing, and `pnpm bootstrap`, `pnpm db:reset`, CI and every preview and production deploy run it.
 - Schema changes: edit `packages/database/prisma/schema.prisma`, run `pnpm db:migrate:dev`, commit the migration folder.
 - A new environment variable is declared in `turbo.json` (`globalPassThroughEnv`) and added to `apps/web/.env.example`.
 
 ## Where code goes
 
-- Product identity (`APP_NAME`) lives in `packages/config/src/index.js`. Nothing else hard-codes the product name.
+- Product identity (`APP_NAME`) and the launch date (`LAUNCH_DATE`) live in `packages/config/src/index.js`. Nothing else hard-codes the product name.
+- Daily content lives in `packages/content` (`@workspace/content`): each game's content type, listed in `CONTENT_TYPES` (`src/content-types.js`), and its schedule in `schedules/<slug>/`, one `YYYY-MM-DD.json` file per date. The package never imports the Prisma client; ESLint enforces this. Its `@workspace/content/disk` entry reads the files and is for scripts and tests only, because the web app reads content from the database.
 - A feature lives in `apps/web/features/<feature>/`: `components/`, `api/` (TanStack Query hooks around Server Actions), `schemas/` (Zod), `server/` (Server Actions and writes), `lib/` (pure helpers with colocated `*.test.js`).
 - Reads go through `@workspace/database/queries/*` and stay read-only. Writes live in feature `server/` code. The Prisma client may be imported only from `features/*/server`, `app/api`, pages, layouts, `scripts/`, and the `database` and `auth` packages; ESLint enforces this in `packages/eslint-config/guardrails.js`.
 - Server Actions return `{ status, message, data? }`. Map Zod errors with `invalidFields` from `apps/web/lib/action-response.js`.

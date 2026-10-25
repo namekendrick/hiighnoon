@@ -1,3 +1,4 @@
+import { CONTENT_TYPES } from "@workspace/content";
 import { describe, expect, it } from "vitest";
 
 import { comingSoonGame, GAMES } from "./registry";
@@ -24,6 +25,13 @@ describe("the game registry", () => {
     "leaves /%s to the hub",
     (segment) => {
       expect(GAMES.map((game) => game.slug)).not.toContain(segment);
+    },
+  );
+
+  it.each(CONTENT_TYPES.map((contentType) => contentType.slug))(
+    "has a game for %s's content type",
+    (slug) => {
+      expect(GAMES.map((game) => game.slug)).toContain(slug);
     },
   );
 });

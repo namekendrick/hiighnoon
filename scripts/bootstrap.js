@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
  * Sets up a fresh clone end to end: dependencies, env files, a local Postgres
- * in Docker, migrations, and the seed login. Rerunning is safe. Values already
- * set in the env files stay, the container is reused, and the migrations and
- * the seed are idempotent.
+ * in Docker, migrations, the seed login, and every game's content. Rerunning is
+ * safe. Values already set in the env files stay, the container is reused, and
+ * the migrations, the seed and the content load are idempotent.
  *
  *   pnpm bootstrap                      Postgres from compose.yaml on port 5432
  *   POSTGRES_PORT=5433 pnpm bootstrap   the same on another port
@@ -183,6 +183,13 @@ function main() {
 
   step("Seeding");
   runOrFail("pnpm", ["db:seed"], "Seed failed.");
+
+  step("Loading content");
+  runOrFail(
+    "pnpm",
+    ["content:load"],
+    "Loading content failed. Run pnpm content:check to check the schedules.",
+  );
 
   const env = readEnv(WEB_ENV);
   console.log(`

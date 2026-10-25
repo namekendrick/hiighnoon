@@ -60,6 +60,11 @@ jobs:
         env:
           DATABASE_URL: ${{ steps.create-branch.outputs.db_url }}
 
+      - name: Load content
+        run: pnpm content:load
+        env:
+          DATABASE_URL: ${{ steps.create-branch.outputs.db_url }}
+
       - name: Install Vercel CLI
         run: pnpm add --global vercel@latest
 

@@ -14,7 +14,7 @@ jobs:
   verify:
     runs-on: ubuntu-latest
 
-    # Throwaway Postgres for the migration and schema-sync checks below.
+    # Throwaway Postgres for the database steps below.
     services:
       postgres:
         image: postgres:17
@@ -56,6 +56,11 @@ jobs:
       - name: Test
         run: pnpm test
 
+      # Runway counts from today's date, so this step can start failing
+      # without a change to the code.
+      - name: Check content
+        run: pnpm content:check
+
       # The committed migrations must bring an empty database up...
       - name: Apply migrations
         run: pnpm --filter @workspace/database run db:migrate:deploy
@@ -66,6 +71,17 @@ jobs:
         run: pnpm db:seed
         env:
           SEED_USER_EMAIL: player@ci.example.test
+
+      - name: Load content
+        run: pnpm content:load
+
+      # The step runs under `bash -e`, so without the `||` a failed load would
+      # end it before its output is printed.
+      - name: Check a second load changes nothing
+        run: |
+          output=$(pnpm content:load 2>&1) || { echo "$output"; exit 1; }
+          echo "$output"
+          echo "$output" | grep -q "Content is already in sync"
 
       # ...to exactly the schema, so `db push` finds nothing to change.
       - name: Check schema is in sync with migrations

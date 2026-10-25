@@ -1,0 +1,22 @@
+{
+  "name": "@workspace/content",
+  "version": "0.0.1",
+  "type": "module",
+  "private": true,
+  "exports": {
+    ".": "./src/index.js",
+    "./disk": "./src/disk.js"
+  },
+  "scripts": {
+    "lint": "eslint . --max-warnings 0",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@workspace/config": "workspace:*",
+    "zod": "^4.3.6"
+  },
+  "devDependencies": {
+    "@workspace/eslint-config": "workspace:*",
+    "vitest": "^3.2.0"
+  }
+}

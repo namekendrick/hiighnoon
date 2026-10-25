@@ -22,6 +22,8 @@
       "outputs": ["dist/**", ".next/**", "!.next/cache/**"],
       "env": ["DATABASE_URL"]
     },
+    "content:check": { "cache": false },
+    "content:load": { "cache": false },
     "db:migrate:dev": { "cache": false, "persistent": true },
     "db:migrate:deploy": { "cache": false },
     "db:push": { "cache": false },

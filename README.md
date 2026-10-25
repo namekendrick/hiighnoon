@@ -21,7 +21,8 @@ apps/
   web/                 The Next.js app
 packages/
   auth/                better-auth server and client
-  config/              Product identity
+  config/              Product identity and the launch date
+  content/             Every game's content schedule, one JSON file per date, and the rules that check them
   database/            Prisma schema, migrations, client, read-only queries
   email/               Resend client and the transactional emails
   eslint-config/       Shared ESLint flat configs and the guardrails: data access, colors, product name
@@ -43,7 +44,7 @@ pnpm bootstrap
 pnpm dev
 ```
 
-`pnpm bootstrap` installs dependencies, creates `apps/web/.env` and `packages/database/.env` from their examples, fills in what it can (a random `BETTER_AUTH_SECRET`, localhost URLs, a seed login), starts Postgres from `compose.yaml` and waits for it, applies the migrations, and seeds one verified login. It prints the login when it finishes, and rerunning it is safe: values already in the env files stay.
+`pnpm bootstrap` installs dependencies, creates `apps/web/.env` and `packages/database/.env` from their examples, fills in what it can (a random `BETTER_AUTH_SECRET`, localhost URLs, a seed login), starts Postgres from `compose.yaml` and waits for it, applies the migrations, seeds one verified login, and loads every game's content. It prints the login when it finishes, and rerunning it is safe: values already in the env files stay.
 
 Sign in at http://localhost:3000/login as `dev@example.com` (change `SEED_USER_EMAIL` in `apps/web/.env` and rerun `pnpm db:seed` for a different login). `pnpm dev` prints each sign-in code in its output, so signing in needs no email setup. Once `RESEND_API_KEY` and `EMAIL_FROM_ADDRESS` are set, the code also arrives by email.
 
@@ -62,7 +63,7 @@ The same steps, for when you want to run them yourself:
 1. `pnpm install`
 2. Copy `apps/web/.env.example` to `apps/web/.env` and `packages/database/.env.example` to `packages/database/.env`, then fill them in. Both `DATABASE_URL` values point at the same database.
 3. `pnpm db:up`
-4. `pnpm db:migrate:deploy` and `pnpm db:seed`
+4. `pnpm db:migrate:deploy`, `pnpm db:seed` and `pnpm content:load`
 5. `pnpm dev`
 
 ## Make it yours
@@ -74,7 +75,7 @@ The same steps, for when you want to run them yourself:
 
 ## Environment variables
 
-`apps/web/.env` is read by Next.js and the seed script, `packages/database/.env` by the Prisma CLI. Turborepo passes each variable through by name in `turbo.json`, so declare a new variable there first; ESLint flags undeclared ones.
+`apps/web/.env` is read by Next.js, the seed and the content loader, `packages/database/.env` by the Prisma CLI. Turborepo passes each variable through by name in `turbo.json`, so declare a new variable there first; ESLint flags undeclared ones.
 
 | Variable                               | Used by                                                                                |
 | -------------------------------------- | -------------------------------------------------------------------------------------- |
@@ -90,22 +91,24 @@ The same steps, for when you want to run them yourself:
 
 Run from the repo root; Turborepo fans the package-level ones out to the packages that define them.
 
-| Script                   | What it does                                            |
-| ------------------------ | ------------------------------------------------------- |
-| `pnpm bootstrap`         | Install, env files, local Postgres, migrations, seed    |
-| `pnpm dev`               | Next.js on port 3000                                    |
-| `pnpm build`             | Production build of every package                       |
-| `pnpm lint`              | ESLint with zero warnings allowed                       |
-| `pnpm test`              | Vitest                                                  |
-| `pnpm format`            | Prettier with Tailwind class sorting                    |
-| `pnpm generate`          | Regenerate the Prisma client                            |
-| `pnpm db:up`             | Start the compose Postgres and wait until it is healthy |
-| `pnpm db:down`           | Stop the compose Postgres, keeping its data             |
-| `pnpm db:migrate:dev`    | Create and apply a migration from schema changes        |
-| `pnpm db:migrate:deploy` | Apply pending migrations                                |
-| `pnpm db:push`           | Push the schema without a migration file (prototyping)  |
-| `pnpm db:seed`           | Seed the dev login                                      |
-| `pnpm db:reset`          | Wipe the local database, push the schema, seed          |
+| Script                   | What it does                                                                 |
+| ------------------------ | ---------------------------------------------------------------------------- |
+| `pnpm bootstrap`         | Install, env files, local Postgres, migrations, seed, content                |
+| `pnpm dev`               | Next.js on port 3000                                                         |
+| `pnpm build`             | Production build of every package                                            |
+| `pnpm lint`              | ESLint with zero warnings allowed                                            |
+| `pnpm test`              | Vitest                                                                       |
+| `pnpm content:check`     | Check every content schedule and report each game's runway, with no database |
+| `pnpm content:load`      | Load every content schedule into the database; a second run changes nothing  |
+| `pnpm format`            | Prettier with Tailwind class sorting                                         |
+| `pnpm generate`          | Regenerate the Prisma client                                                 |
+| `pnpm db:up`             | Start the compose Postgres and wait until it is healthy                      |
+| `pnpm db:down`           | Stop the compose Postgres, keeping its data                                  |
+| `pnpm db:migrate:dev`    | Create and apply a migration from schema changes                             |
+| `pnpm db:migrate:deploy` | Apply pending migrations                                                     |
+| `pnpm db:push`           | Push the schema without a migration file (prototyping)                       |
+| `pnpm db:seed`           | Seed the dev login                                                           |
+| `pnpm db:reset`          | Wipe the local database, push the schema, seed, load content                 |
 
 `packages/database/README.md` covers the Neon branch layout and the migration workflow in depth.
 
@@ -120,11 +123,11 @@ Run from the repo root; Turborepo fans the package-level ones out to the package
 
 The Vercel project has Git deployments disabled (`apps/web/vercel.json`); GitHub Actions build and deploy.
 
-| Workflow                | Trigger                     | What it does                                                                                       |
-| ----------------------- | --------------------------- | -------------------------------------------------------------------------------------------------- |
-| `ci.yml`                | Every PR and push to `main` | Lint, test, apply migrations to a throwaway Postgres, seed, check the schema is in sync, build     |
-| `deploy-preview.yml`    | PR opened or updated        | Branch Neon from `production`, migrate, build, deploy a Vercel preview, comment the URLs on the PR |
-| `cleanup-preview.yml`   | PR closed                   | Delete the PR's Neon branch                                                                        |
-| `deploy-production.yml` | Push to `main`              | Migrate production over `DIRECT_URL`, then `vercel deploy --prod`                                  |
+| Workflow                | Trigger                     | What it does                                                                                                                                                     |
+| ----------------------- | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ci.yml`                | Every PR and push to `main` | Lint, test, check content, apply migrations to a throwaway Postgres, seed, load content, check a second load changes nothing, check the schema is in sync, build |
+| `deploy-preview.yml`    | PR opened or updated        | Branch Neon from `production`, migrate, load content, build, deploy a Vercel preview, comment the URLs on the PR                                                 |
+| `cleanup-preview.yml`   | PR closed                   | Delete the PR's Neon branch                                                                                                                                      |
+| `deploy-production.yml` | Push to `main`              | Migrate production and load its content over `DIRECT_URL`, then `vercel deploy --prod`                                                                           |
 
 Repository secrets: `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`, `NEON_API_KEY`, `NEON_PROJECT_ID`, `PG_USERNAME`, `PG_DATABASE`, `DIRECT_URL`. Runtime variables live on the Vercel project; `vercel pull` fetches them during the workflow.

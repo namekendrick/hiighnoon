@@ -11,12 +11,15 @@
     "lint": "eslint . --max-warnings 0",
     "lint:fix": "eslint . --fix",
     "test": "vitest run",
-    "db:seed": "node scripts/seed.js"
+    "db:seed": "node scripts/seed.js",
+    "content:check": "node scripts/check-content.js",
+    "content:load": "node scripts/load-content.js"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",
     "@workspace/auth": "workspace:*",
     "@workspace/config": "workspace:*",
+    "@workspace/content": "workspace:*",
     "@workspace/database": "workspace:*",
     "@workspace/email": "workspace:*",
     "@workspace/react-query": "workspace:*",

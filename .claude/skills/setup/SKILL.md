@@ -11,7 +11,7 @@ description: "Set up this repository after a clone so pnpm dev works. Installs d
 pnpm bootstrap
 ```
 
-It runs, in order: `pnpm install`; creates `apps/web/.env` and `packages/database/.env` from their `.env.example` files when missing and fills empty values (a random `BETTER_AUTH_SECRET`, localhost URLs, the compose Postgres `DATABASE_URL`, the seed login `dev@example.com`); `pnpm db:up` (Postgres 17 from `compose.yaml`, waits until healthy); `pnpm db:migrate:deploy`; `pnpm db:seed`. Values already present in the env files are kept.
+It runs, in order: `pnpm install`; creates `apps/web/.env` and `packages/database/.env` from their `.env.example` files when missing and fills empty values (a random `BETTER_AUTH_SECRET`, localhost URLs, the compose Postgres `DATABASE_URL`, the seed login `dev@example.com`); `pnpm db:up` (Postgres 17 from `compose.yaml`, waits until healthy); `pnpm db:migrate:deploy`; `pnpm db:seed`; `pnpm content:load`. Values already present in the env files are kept.
 
 ## If it stops
 
@@ -31,6 +31,7 @@ It runs, in order: `pnpm install`; creates `apps/web/.env` and `packages/databas
 - **Port 5432 taken.** `POSTGRES_PORT=5433 pnpm bootstrap`. The script rewrites the local `DATABASE_URL` for the new port.
 - **Migrations fail on a reused container.** The `postgres-data` volume may hold a schema from another project. `docker compose down -v` deletes that data, so confirm with the user first, then rerun.
 - **Seed fails.** Read the error; the seed upserts, so rerunning after the fix is safe. `pnpm db:reset` wipes and reseeds and needs the user's go-ahead.
+- **Loading content fails.** It names each problem in the schedules' files, and `pnpm content:check` checks them without a database. Show the problems to the user, who owns the content, then rerun once they are fixed.
 
 Never change a value the user already set in an env file, and never commit env files; they are gitignored.
 

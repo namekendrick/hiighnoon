@@ -43,6 +43,13 @@ jobs:
         env:
           DATABASE_URL: ${{ secrets.DIRECT_URL }}
 
+      # Like the migrations, content loads before the deploy, so new code never
+      # runs without its content.
+      - name: Load content
+        run: pnpm content:load
+        env:
+          DATABASE_URL: ${{ secrets.DIRECT_URL }}
+
       - name: Install Vercel CLI
         run: pnpm add --global vercel@latest
 
