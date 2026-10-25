@@ -1,8 +1,12 @@
 import * as z from "zod";
 
-const VISIBLE_CHARACTER = /[\p{L}\p{N}\p{S}\p{P}]/u;
+import {
+  DIRECTION_CONTROLS,
+  DIRECTION_CONTROLS_MESSAGE,
+  VISIBLE_CHARACTER,
+} from "@/lib/text-rules";
+
 const LINE_BREAKS_AND_CONTROLS = /[\p{Cc}\p{Zl}\p{Zp}]/u;
-const DIRECTION_CONTROLS = /\p{Bidi_Control}/u;
 
 export const displayNameSchema = z.object({
   displayName: z
@@ -22,6 +26,6 @@ export const displayNameSchema = z.object({
     )
     .refine(
       (displayName) => !DIRECTION_CONTROLS.test(displayName),
-      "Remove the hidden characters that change text direction",
+      DIRECTION_CONTROLS_MESSAGE,
     ),
 });

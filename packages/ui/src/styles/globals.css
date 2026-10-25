@@ -114,6 +114,15 @@
   --iicebreaker-mint: #7cf0b8;
   --iicebreaker-lilac: #c4b5ff;
 
+  /* iicebreaker's backdrop: three blobs in its colours drift under a frost of
+     ground. Ink holds 6:1 or more over it in both themes, even where all
+     three blobs overlap, but ink-2 can fall below AA, so muted text there
+     sits on glass or surface. */
+  --iicebreaker-blob-1: var(--iicebreaker-candy);
+  --iicebreaker-blob-2: var(--iicebreaker-end);
+  --iicebreaker-blob-3: var(--iicebreaker-mint);
+  --iicebreaker-frost: color-mix(in oklab, var(--ground) 50%, transparent);
+
   --piicasso-start: #ffd6c6;
   --piicasso-end: #ff86ad;
   --piicasso-ink: #3b0d2e;
@@ -264,6 +273,9 @@
   --warning: #f8ac3d;
   --danger: var(--pop);
   --info: #6eaefb;
+
+  /* A thicker frost dims iicebreaker's blobs in dark. */
+  --iicebreaker-frost: color-mix(in oklab, var(--ground) 75%, transparent);
 }
 
 /* `data-game="<slug>"` exposes that game's accent as the game tokens.
@@ -362,6 +374,10 @@
   --color-iicebreaker-candy: var(--iicebreaker-candy);
   --color-iicebreaker-mint: var(--iicebreaker-mint);
   --color-iicebreaker-lilac: var(--iicebreaker-lilac);
+  --color-iicebreaker-blob-1: var(--iicebreaker-blob-1);
+  --color-iicebreaker-blob-2: var(--iicebreaker-blob-2);
+  --color-iicebreaker-blob-3: var(--iicebreaker-blob-3);
+  --color-iicebreaker-frost: var(--iicebreaker-frost);
   --color-piicasso-ink: var(--piicasso-ink);
   --color-piicasso-pink: var(--piicasso-pink);
   --color-piicasso-ochre: var(--piicasso-ochre);
@@ -542,6 +558,10 @@
     var(--flip-delay, 0s) infinite both;
   --animate-letter-show: letter-show var(--letter-loop) var(--ease-spring)
     var(--flip-delay, 0s) infinite both;
+  /* Each blob sets its --float-duration, and may set --float-delay and
+     --float-direction, so the blobs drift and turn out of step. */
+  --animate-float: float var(--float-duration) ease-in-out
+    var(--float-delay, 0s) infinite var(--float-direction, normal);
 
   @keyframes hop {
     45% {
@@ -663,6 +683,19 @@
     94%,
     100% {
       opacity: 0;
+    }
+  }
+
+  @keyframes float {
+    0%,
+    100% {
+      transform: translate(0, 0) rotate(0deg);
+    }
+    33% {
+      transform: translate(30px, -30px) rotate(120deg);
+    }
+    66% {
+      transform: translate(-20px, 20px) rotate(240deg);
     }
   }
 }

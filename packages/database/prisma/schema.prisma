@@ -8,18 +8,20 @@ generator client {
 }
 
 model User {
-  id            String        @id @default(cuid())
-  name          String
-  email         String
-  emailVerified Boolean       @default(false)
-  image         String?
-  isAnonymous   Boolean       @default(false)
-  displayName   String?
-  timeZone      String?
-  authAccounts  AuthAccount[]
-  sessions      Session[]
-  createdAt     DateTime      @default(now())
-  updatedAt     DateTime      @updatedAt
+  id                String             @id @default(cuid())
+  name              String
+  email             String
+  emailVerified     Boolean            @default(false)
+  image             String?
+  isAnonymous       Boolean            @default(false)
+  displayName       String?
+  timeZone          String?
+  authAccounts      AuthAccount[]
+  sessions          Session[]
+  iicebreakerRooms  IicebreakerRoom[]
+  iicebreakerPlaces IicebreakerPlace[]
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
 
   @@unique([email])
 }
@@ -92,9 +94,49 @@ model EmailSuppression {
 }
 
 model IicebreakerQuestion {
-  id        String   @id @default(cuid())
-  date      String   @unique
+  id        String            @id @default(cuid())
+  date      String            @unique
   text      String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  rooms     IicebreakerRoom[]
+  createdAt DateTime          @default(now())
+  updatedAt DateTime          @updatedAt
+}
+
+model IicebreakerRoom {
+  id         String              @id @default(cuid())
+  code       String              @unique
+  date       String
+  closesAt   DateTime
+  questionId String
+  question   IicebreakerQuestion @relation(fields: [questionId], references: [id], onDelete: Restrict)
+  creatorId  String?
+  creator    User?               @relation(fields: [creatorId], references: [id], onDelete: SetNull)
+  places     IicebreakerPlace[]
+  createdAt  DateTime            @default(now())
+  updatedAt  DateTime            @updatedAt
+
+  @@index([creatorId])
+}
+
+model IicebreakerPlace {
+  roomId   String
+  room     IicebreakerRoom    @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  playerId String
+  player   User               @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  answer   IicebreakerAnswer?
+  joinedAt DateTime           @default(now())
+
+  @@id([roomId, playerId])
+  @@index([playerId])
+}
+
+model IicebreakerAnswer {
+  roomId    String
+  playerId  String
+  place     IicebreakerPlace @relation(fields: [roomId, playerId], references: [roomId, playerId], onDelete: Cascade, onUpdate: Cascade)
+  text      String
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+
+  @@id([roomId, playerId])
 }

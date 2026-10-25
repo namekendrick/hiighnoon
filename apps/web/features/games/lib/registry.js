@@ -24,7 +24,7 @@ export const GAMES = [
     tagline:
       "Everyone answers today's question. Then the reveal: who said what?",
     featured: true,
-    live: false,
+    live: true,
   },
   {
     slug: "piicasso",

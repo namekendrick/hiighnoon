@@ -202,7 +202,7 @@ function main() {
 
   Sign in with that email and the code pnpm dev prints in its output. The code
   also arrives by email once RESEND_API_KEY and EMAIL_FROM_ADDRESS are set in
-  apps/web/.env.
+  apps/web/.env, and rooms update live once ABLY_API_KEY is set there.
 `);
 }
 

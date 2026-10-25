@@ -23,6 +23,7 @@
     "@workspace/database": "workspace:*",
     "@workspace/email": "workspace:*",
     "@workspace/react-query": "workspace:*",
+    "@workspace/realtime": "workspace:*",
     "@workspace/ui": "workspace:*",
     "better-auth": "^1.7.12",
     "disposable-email-domains": "^1.0.62",

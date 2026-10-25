@@ -7,8 +7,9 @@ import { isGuestEmail } from "@workspace/auth/constants";
 /**
  * One feature's part of merging a guest into a registered player. `merge`
  * moves every row the feature keeps for the guest onto the player, and where
- * both have data for the same local date, keeps the player's and drops the
- * guest's. It touches no other player's rows and calls no outside service.
+ * both have data for the same local date or the same room, keeps the player's
+ * and drops the guest's. It touches no other player's rows and calls no
+ * outside service.
  * Every step shares one transaction with Prisma's timeout of a few seconds,
  * so it moves rows with set-based writes, not one write per row.
  *

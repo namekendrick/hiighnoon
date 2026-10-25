@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { buttonVariants } from "@workspace/ui/components/button";
 
+import { TopBarFrame } from "@/app/_components/top-bar-frame";
 import { WordmarkPill } from "@/app/_components/wordmark-pill";
 import { settingsRoute } from "@/constants/routes";
 import { isRegistered } from "@/features/players/lib/player-from-session";
@@ -14,7 +15,7 @@ import { isRegistered } from "@/features/players/lib/player-from-session";
  */
 export function TopBar({ player }) {
   return (
-    <header className="flex h-[76px] items-center justify-between gap-[10px] px-[28px] max-md:px-[14px]">
+    <TopBarFrame>
       <WordmarkPill />
       <div className="flex items-center gap-[10px]">
         {player && (
@@ -40,6 +41,6 @@ export function TopBar({ player }) {
           </Link>
         )}
       </div>
-    </header>
+    </TopBarFrame>
   );
 }

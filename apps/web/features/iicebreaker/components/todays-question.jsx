@@ -1,0 +1,36 @@
+import { Card } from "@workspace/ui/components/card";
+import { Eyebrow } from "@workspace/ui/components/eyebrow";
+
+import { Headline } from "@/features/iicebreaker/components/headline";
+import { StartRoomButton } from "@/features/iicebreaker/components/start-room-button";
+import { TopBar } from "@/features/iicebreaker/components/top-bar";
+
+/**
+ * @param {{ question: import("@workspace/database/queries/iicebreaker").Question | null }} props
+ */
+export function TodaysQuestion({ question }) {
+  return (
+    <>
+      <TopBar />
+      <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col items-center justify-center gap-6 px-4 pt-4 pb-16 text-center">
+        {question ? (
+          <>
+            <Eyebrow as="p" className="glass-pill px-[14px] py-[7px]">
+              Today&apos;s question
+            </Eyebrow>
+            <Headline>{question.text}</Headline>
+            <Card className="w-full max-w-md items-center gap-5 px-6 py-6">
+              <p className="text-muted-foreground text-pretty">
+                Start a room and share its link: everyone answers, and the
+                answers stay hidden until the reveal.
+              </p>
+              <StartRoomButton />
+            </Card>
+          </>
+        ) : (
+          <Headline>There&apos;s no question today.</Headline>
+        )}
+      </main>
+    </>
+  );
+}

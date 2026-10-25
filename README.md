@@ -11,6 +11,7 @@ hiighnoon is a hub of daily games, built as a pnpm + Turborepo workspace: a Next
 | Auth          | [better-auth](https://www.better-auth.com): guest sessions from the first visit, sign-in with a 6-digit code sent by email, database-backed rate limiting |
 | Database      | Postgres through [Prisma](https://www.prisma.io) 7 with the `pg` driver adapter; Docker locally, [Neon](https://neon.tech) branches in deployment         |
 | Email         | [Resend](https://resend.com), with a webhook that suppresses bounced and complained addresses                                                             |
+| Live updates  | [Ably](https://ably.com) behind `@workspace/realtime`: the server publishes an event after each write, and browsers follow with tokens it issues          |
 | Data fetching | [TanStack Query](https://tanstack.com/query) with a request-scoped client for server components                                                           |
 | Delivery      | GitHub Actions: CI, a Vercel preview per pull request on its own Neon branch, production deploys from `main`                                              |
 
@@ -25,8 +26,9 @@ packages/
   content/             Every game's content schedule, one JSON file per date, and the rules that check them
   database/            Prisma schema, migrations, client, read-only queries
   email/               Resend client and the transactional emails
-  eslint-config/       Shared ESLint flat configs and the guardrails: data access, colors, product name
+  eslint-config/       Shared ESLint flat configs and the guardrails: data access, Ably, colors, product name
   react-query/         QueryClient setup for the browser and for server components
+  realtime/            Ably behind a small interface: publishing and tokens on the server, a browser hook
   ui/                  Design tokens, components, brand mark, and wordmark
 scripts/
   bootstrap.js         One-command local setup
@@ -46,7 +48,7 @@ pnpm dev
 
 `pnpm bootstrap` installs dependencies, creates `apps/web/.env` and `packages/database/.env` from their examples, fills in what it can (a random `BETTER_AUTH_SECRET`, localhost URLs, a seed login), starts Postgres from `compose.yaml` and waits for it, applies the migrations, seeds one verified login, and loads every game's content. It prints the login when it finishes, and rerunning it is safe: values already in the env files stay.
 
-Sign in at http://localhost:3000/login as `dev@example.com` (change `SEED_USER_EMAIL` in `apps/web/.env` and rerun `pnpm db:seed` for a different login). `pnpm dev` prints each sign-in code in its output, so signing in needs no email setup. Once `RESEND_API_KEY` and `EMAIL_FROM_ADDRESS` are set, the code also arrives by email.
+Sign in at http://localhost:3000/login as `dev@example.com` (change `SEED_USER_EMAIL` in `apps/web/.env` and rerun `pnpm db:seed` for a different login). `pnpm dev` prints each sign-in code in its output, so signing in needs no email setup. Once `RESEND_API_KEY` and `EMAIL_FROM_ADDRESS` are set, the code also arrives by email. Rooms work without Ably, and update live once `ABLY_API_KEY` is set.
 
 In Claude Code, `/setup` runs the same flow and works through anything that fails.
 
@@ -86,6 +88,7 @@ The same steps, for when you want to run them yourself:
 | `RESEND_API_KEY`, `EMAIL_FROM_ADDRESS` | Outgoing email. The address is a verified Resend sender                                |
 | `RESEND_WEBHOOK_SECRET`                | Verifies `POST /api/webhooks/resend`                                                   |
 | `SEED_USER_EMAIL`                      | `pnpm db:seed`, which does nothing while it is unset                                   |
+| `ABLY_API_KEY`                         | Live updates, server-only. Rooms work without it and update live once it is set        |
 
 ## Scripts
 
@@ -116,6 +119,7 @@ Run from the repo root; Turborepo fans the package-level ones out to the package
 
 - **Features** live in `apps/web/features/<feature>/` with `components/`, `api/` (TanStack Query hooks around Server Actions), `schemas/` (Zod), `server/` (Server Actions and other writes), and `lib/` (pure helpers with colocated `*.test.js`).
 - **Reads** go through `@workspace/database/queries/*`, which ESLint keeps free of mutations. **Writes** live in feature `server/` code. Importing the Prisma client anywhere else is a lint error (`packages/eslint-config/guardrails.js`).
+- **Live updates** go through `@workspace/realtime`: a write lands in Postgres, then the server publishes an event that browsers apply. Importing Ably's SDK anywhere else is a lint error.
 - **Server Actions** return `{ status, message, data? }`; `invalidFields` in `apps/web/lib/action-response.js` maps Zod errors into that shape.
 - **Route access** is declared in `apps/web/constants/routes.js` and enforced by `apps/web/proxy.js`. Everything not listed as public or auth is protected.
 
@@ -130,4 +134,4 @@ The Vercel project has Git deployments disabled (`apps/web/vercel.json`); GitHub
 | `cleanup-preview.yml`   | PR closed                   | Delete the PR's Neon branch                                                                                                                                      |
 | `deploy-production.yml` | Push to `main`              | Migrate production and load its content over `DIRECT_URL`, then `vercel deploy --prod`                                                                           |
 
-Repository secrets: `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`, `NEON_API_KEY`, `NEON_PROJECT_ID`, `PG_USERNAME`, `PG_DATABASE`, `DIRECT_URL`. Runtime variables live on the Vercel project; `vercel pull` fetches them during the workflow.
+Repository secrets: `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`, `NEON_API_KEY`, `NEON_PROJECT_ID`, `PG_USERNAME`, `PG_DATABASE`, `DIRECT_URL`. Runtime variables live on the Vercel project; `vercel pull` fetches them during the workflow. `ABLY_API_KEY` goes there for Preview and Production, with production on an Ably app of its own.

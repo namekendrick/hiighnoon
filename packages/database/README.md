@@ -2,7 +2,12 @@
 
 Postgres via [Neon](https://neon.tech) with Prisma. Schema lives in `prisma/schema.prisma`; migrations in `prisma/migrations/`.
 
-The schema holds better-auth's tables (`User`, `AuthAccount`, `Session`, `Verification`, `AuthRateLimit`), the hub's own rate-limit counters (`RateLimit`), the Resend suppression sink (`EmailSuppression`), and iicebreaker's questions (`IicebreakerQuestion`), which `pnpm content:load` fills from the content schedules in `packages/content`.
+The schema holds better-auth's tables (`User`, `AuthAccount`, `Session`, `Verification`, `AuthRateLimit`), the hub's own rate-limit counters (`RateLimit`), the Resend suppression sink (`EmailSuppression`), and iicebreaker's tables:
+
+- `IicebreakerQuestion`: the questions, which `pnpm content:load` fills from the content schedules in `packages/content`. A question that rooms ask can't be deleted, so a load that would remove one fails and changes nothing.
+- `IicebreakerRoom`: a room's code, its date, the moment it closes, the question it asks and its creator. A room outlives its creator and is left without one.
+- `IicebreakerPlace`: a player's place in a room, at most one per player per room. Deleting the player or the room deletes it.
+- `IicebreakerAnswer`: a player's answer in a room, belonging to their place, so there's at most one per place and none without one. It's deleted with its place, and follows it when the place moves to another player.
 
 Read-only query functions go in `src/queries/` — mutations belong in feature `server/` actions under `apps/web/features/`.
 

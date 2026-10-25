@@ -1,11 +1,13 @@
 /**
- * Architectural guardrails: data access stays in its layers, colors come from
- * the design tokens, and the product name comes from `APP_NAME`.
+ * Architectural guardrails: data access stays in its layers, Ably stays behind
+ * @workspace/realtime, colors come from the design tokens, and the product name
+ * comes from `APP_NAME`.
  *
  * ESLint flat-config `files` globs are relative to each package's cwd when
  * `eslint .` runs — not repo-root paths.
  */
 
+import noAblyImports from "./rules/no-ably-imports.js";
 import noAppNameLiterals from "./rules/no-app-name-literals.js";
 import noColorLiterals from "./rules/no-color-literals.js";
 
@@ -25,6 +27,7 @@ const noPrismaClientMessage =
 const guardrailsPlugin = {
   meta: { name: "guardrails" },
   rules: {
+    "no-ably-imports": noAblyImports,
     "no-app-name-literals": noAppNameLiterals,
     "no-color-literals": noColorLiterals,
   },
@@ -53,6 +56,8 @@ export const guardrailsConfig = [
   {
     plugins: { guardrails: guardrailsPlugin },
     rules: {
+      // @workspace/realtime turns it off for its own source.
+      "guardrails/no-ably-imports": "error",
       "guardrails/no-color-literals": "error",
       // Each package passes { name: APP_NAME } in its own eslint.config.js.
       "guardrails/no-app-name-literals": "error",

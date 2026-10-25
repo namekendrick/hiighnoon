@@ -37,6 +37,6 @@ Never change a value the user already set in an env file, and never commit env f
 
 ## When it finishes
 
-Tell the user to run `pnpm dev`, open http://localhost:3000/login, and sign in with the seed email the script printed (also in `apps/web/.env`). The sign-in code appears in the `pnpm dev` output, and also arrives by email once `RESEND_API_KEY` and `EMAIL_FROM_ADDRESS` are set.
+Tell the user to run `pnpm dev`, open http://localhost:3000/login, and sign in with the seed email the script printed (also in `apps/web/.env`). The sign-in code appears in the `pnpm dev` output, and also arrives by email once `RESEND_API_KEY` and `EMAIL_FROM_ADDRESS` are set. Rooms update live once `ABLY_API_KEY` is set.
 
 In a directory freshly copied from the template, the first Claude Code session may ask to approve the `linear-personal` server from `.mcp.json`; approving it is the only step. Its Linear sign-in is shared through `~/.mcp-auth/linear-personal`, and the Linear project for the new folder is created by the first issue write (see `docs/agents/issue-tracker.md`).

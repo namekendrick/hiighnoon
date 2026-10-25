@@ -44,6 +44,7 @@ const twMerge = extendTailwindMerge({
         "blink",
         "pop-up",
         "reveal",
+        "float",
       ],
     },
     classGroups: {

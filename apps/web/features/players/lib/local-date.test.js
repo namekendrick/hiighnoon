@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { calendarDateIn, localDateOf } from "./local-date";
+import { calendarDateIn, endOfLocalDate, localDateOf } from "./local-date";
 
 const GUEST = {
   id: "guest-1",
@@ -113,4 +113,74 @@ describe("localDateOf", () => {
       expect(localDateOf(null, justAfterUtcMidnight)).toBe("2026-10-24");
     });
   });
+});
+
+describe("endOfLocalDate", () => {
+  it("ends the dates a guest in Pacific/Auckland and a registered player in America/Los_Angeles are on at one instant, a day apart, at each one's next midnight", () => {
+    expect(localDateOf(GUEST, INSTANT)).toBe("2026-10-24");
+    expect(endOfLocalDate(GUEST, "2026-10-24")).toEqual(
+      new Date("2026-10-24T11:00:00.000Z"),
+    );
+
+    expect(localDateOf(REGISTERED_PLAYER, INSTANT)).toBe("2026-10-23");
+    expect(endOfLocalDate(REGISTERED_PLAYER, "2026-10-23")).toEqual(
+      new Date("2026-10-24T07:00:00.000Z"),
+    );
+  });
+
+  it("gives America/Los_Angeles's 2026-11-01, the day its clocks fall back, 25 hours", () => {
+    expect(endOfLocalDate(REGISTERED_PLAYER, "2026-10-31")).toEqual(
+      new Date("2026-11-01T07:00:00.000Z"),
+    );
+    expect(endOfLocalDate(REGISTERED_PLAYER, "2026-11-01")).toEqual(
+      new Date("2026-11-02T08:00:00.000Z"),
+    );
+  });
+
+  it("gives America/Los_Angeles's 2026-03-08, the day its clocks spring forward, 23 hours", () => {
+    expect(endOfLocalDate(REGISTERED_PLAYER, "2026-03-07")).toEqual(
+      new Date("2026-03-08T08:00:00.000Z"),
+    );
+    expect(endOfLocalDate(REGISTERED_PLAYER, "2026-03-08")).toEqual(
+      new Date("2026-03-09T07:00:00.000Z"),
+    );
+  });
+
+  it("ends a date at 18:30 UTC in Asia/Kolkata, a half-hour zone", () => {
+    const player = { ...REGISTERED_PLAYER, timeZone: "Asia/Kolkata" };
+
+    expect(endOfLocalDate(player, "2026-10-23")).toEqual(
+      new Date("2026-10-23T18:30:00.000Z"),
+    );
+  });
+
+  it("ends America/Santiago's 2026-09-05 as its clocks skip midnight, going from 23:59:59 to 01:00", () => {
+    const player = { ...REGISTERED_PLAYER, timeZone: "America/Santiago" };
+    const end = endOfLocalDate(player, "2026-09-05");
+
+    expect(end).toEqual(new Date("2026-09-06T04:00:00.000Z"));
+    expect(
+      calendarDateIn("America/Santiago", new Date(end.getTime() - 1)),
+    ).toBe("2026-09-05");
+    expect(calendarDateIn("America/Santiago", end)).toBe("2026-09-06");
+  });
+
+  it("ends a date at midnight UTC for a guest whose browser hasn't reported a time zone", () => {
+    const guest = { ...GUEST, timeZone: "" };
+
+    expect(endOfLocalDate(guest, "2026-10-23")).toEqual(
+      new Date("2026-10-24T00:00:00.000Z"),
+    );
+  });
+
+  it.each(["Garbage/Zone", "-08:00"])(
+    "ends a date at midnight UTC for a registered player with the bogus time zone %s",
+    (timeZone) => {
+      const player = { ...REGISTERED_PLAYER, timeZone };
+
+      expect(endOfLocalDate(player, "2026-10-23")).toEqual(
+        new Date("2026-10-24T00:00:00.000Z"),
+      );
+    },
+  );
 });
