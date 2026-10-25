@@ -17,15 +17,17 @@ import { GamePreview } from "@/features/games/components/game-preview";
  *
  * @param {{
  *   game: import("@/features/games/lib/registry").Game,
- *   status?: import("@/features/games/lib/status").Chip[],
- * }} props `status` holds up to three chips, in order, on one row.
+ *   status: import("@/features/games/lib/status").CardStatus,
+ * }} props `status.chips` holds up to three chips, in order, on one row.
  */
-export function SmallGameCard({ game, status = [] }) {
-  const { describedBy, kindId, taglineId, chips } = useCardDescription(status);
+export function SmallGameCard({ game, status }) {
+  const { describedBy, kindId, taglineId, chips } = useCardDescription(
+    status.chips,
+  );
 
   return (
     <Link
-      href={game.path}
+      href={status.href}
       data-game={game.slug}
       aria-label={game.name}
       aria-describedby={describedBy}

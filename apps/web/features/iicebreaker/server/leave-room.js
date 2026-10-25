@@ -12,6 +12,7 @@ import {
   roomRefusal,
 } from "@/features/iicebreaker/lib/room-refusal";
 import { failureReply, roomReply } from "@/features/iicebreaker/server/replies";
+import { revalidateYourRooms } from "@/features/iicebreaker/server/revalidate-your-rooms";
 import { guardAction } from "@/features/players/server/current-player";
 
 /**
@@ -42,6 +43,7 @@ export async function leaveRoom(code) {
     // A leave from another tab can take the place after the room was read.
     if (count === 0) return NOT_IN_ROOM;
 
+    revalidateYourRooms();
     await publish(roomChannel(room.id), {
       name: "left",
       data: { playerId: player.id },

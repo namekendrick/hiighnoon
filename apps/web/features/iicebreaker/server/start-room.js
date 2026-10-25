@@ -5,6 +5,7 @@ import { prisma } from "@workspace/database";
 import { checkRateLimit } from "@/features/auth/server/rate-limit";
 import { newRoomCode } from "@/features/iicebreaker/lib/room-code";
 import { failureReply } from "@/features/iicebreaker/server/replies";
+import { revalidateYourRooms } from "@/features/iicebreaker/server/revalidate-your-rooms";
 import { getTodaysQuestion } from "@/features/iicebreaker/server/todays-question";
 import { endOfLocalDate } from "@/features/players/lib/local-date";
 import { guardAction } from "@/features/players/server/current-player";
@@ -53,6 +54,7 @@ export async function startRoom() {
       questionId: question.id,
       creatorId: player.id,
     });
+    revalidateYourRooms();
     return { status: 200, message: "Room started", data: { code } };
   } catch (error) {
     return failureReply(

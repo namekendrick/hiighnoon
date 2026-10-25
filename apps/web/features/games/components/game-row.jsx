@@ -16,10 +16,11 @@ import { statusFor } from "@/features/games/lib/status";
  *   layout: import("@/features/games/lib/layout").Layout,
  *   games: import("@/features/games/lib/registry").Game[],
  *   growth: number,
+ *   cardStatuses: Record<string, import("@/features/games/lib/status").CardStatus>,
  * }} props `games` are the row's, and the active card takes `growth` shares
- *   of it.
+ *   of it. `cardStatuses` maps a game's slug to the card status it gives.
  */
-export function GameRow({ layout, games, growth }) {
+export function GameRow({ layout, games, growth, cardStatuses }) {
   const [activeSlug, setActiveSlug] = useState(
     /** @type {string | null} */ (null),
   );
@@ -42,7 +43,7 @@ export function GameRow({ layout, games, growth }) {
         <GameCard
           key={game.slug}
           game={game}
-          status={statusFor(game)}
+          status={statusFor(game, cardStatuses[game.slug])}
           growth={growth}
           active={activeSlug === game.slug}
           steppedBack={activeSlug !== null && activeSlug !== game.slug}

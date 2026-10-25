@@ -9,9 +9,10 @@ import { layoutFor } from "@/features/games/lib/layout";
  * @param {{
  *   games: import("@/features/games/lib/registry").Game[],
  *   player: import("@/features/players/lib/player-from-session").Player | null,
- * }} props
+ *   cardStatuses: Record<string, import("@/features/games/lib/status").CardStatus>,
+ * }} props `cardStatuses` maps a game's slug to the card status it gives.
  */
-export function Landing({ games, player }) {
+export function Landing({ games, player, cardStatuses }) {
   const { layout, row, grid, growth } = layoutFor(games);
 
   return (
@@ -19,8 +20,15 @@ export function Landing({ games, player }) {
       <TopBar player={player} />
       <main className="flex flex-1 flex-col">
         <Hero games={games} />
-        <GameRow layout={layout} games={row} growth={growth} />
-        {grid.length > 0 && <MoreGames games={grid} />}
+        <GameRow
+          layout={layout}
+          games={row}
+          growth={growth}
+          cardStatuses={cardStatuses}
+        />
+        {grid.length > 0 && (
+          <MoreGames games={grid} cardStatuses={cardStatuses} />
+        )}
       </main>
     </LandingSky>
   );

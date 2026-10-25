@@ -24,6 +24,29 @@ import { prisma } from "@workspace/database";
  */
 
 /**
+ * One of a player's rooms: an open room they hold a place in, as read for them.
+ *
+ * @typedef {object} PlayerRoom
+ * @property {string} code
+ * @property {Date} closesAt
+ * @property {{ id: string, text: string }} question
+ * @property {{ id: string, displayName: string | null } | null} creator With
+ *   their current display name, or `null` once they're deleted.
+ * @property {number} playerCount
+ * @property {boolean} hasAnswered Whether the player has answered it.
+ * @property {Date} joinedAt When the player joined it.
+ */
+
+/**
+ * @typedef {object} PlayerRooms
+ * @property {PlayerRoom[]} rooms The rooms open at the moment read, in no
+ *   particular order.
+ * @property {Date | null} latestAnswerAt When the most recently given of the
+ *   player's answers was first saved, in any room they're still in, open or
+ *   closed, or `null` without one.
+ */
+
+/**
  * iicebreaker's scheduled dates from the launch date on, sorted. Rows dated
  * before the launch date stay in the table, but no player is shown them.
  *
@@ -91,5 +114,58 @@ export async function findRoomByCode(code, viewerId) {
       player,
       answer: player.id === viewerId ? viewerAnswer : answer && { text: null },
     })),
+  };
+}
+
+/**
+ * The rooms `playerId` holds a place in that are open at `moment`, and when
+ * they last answered. Both reads start from the player's places, which are
+ * indexed by player, since answers have no index that starts with it.
+ *
+ * @param {string | null} playerId The player's id, or `null` for nobody, who
+ *   has no places and costs no read.
+ * @param {Date} moment
+ * @returns {Promise<PlayerRooms>}
+ */
+export async function findPlayerRooms(playerId, moment) {
+  if (!playerId) return { rooms: [], latestAnswerAt: null };
+
+  const [openPlaces, latestAnsweredPlace] = await Promise.all([
+    prisma.iicebreakerPlace.findMany({
+      where: { playerId, room: { closesAt: { gt: moment } } },
+      select: {
+        joinedAt: true,
+        answer: { select: { playerId: true } },
+        room: {
+          select: {
+            code: true,
+            closesAt: true,
+            question: { select: { id: true, text: true } },
+            creator: { select: { id: true, displayName: true } },
+            // Counted from the places themselves: `_count` makes Prisma group
+            // every place in the table, not only these rooms'.
+            places: { select: { playerId: true } },
+          },
+        },
+      },
+    }),
+    prisma.iicebreakerPlace.findFirst({
+      where: { playerId, answer: { isNot: null } },
+      orderBy: { answer: { createdAt: "desc" } },
+      select: { answer: { select: { createdAt: true } } },
+    }),
+  ]);
+
+  return {
+    rooms: openPlaces.map(({ joinedAt, answer, room }) => ({
+      code: room.code,
+      closesAt: room.closesAt,
+      question: room.question,
+      creator: room.creator,
+      playerCount: room.places.length,
+      hasAnswered: answer !== null,
+      joinedAt,
+    })),
+    latestAnswerAt: latestAnsweredPlace?.answer.createdAt ?? null,
   };
 }

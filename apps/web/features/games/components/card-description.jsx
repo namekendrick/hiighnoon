@@ -1,3 +1,4 @@
+import { Check } from "lucide-react";
 import { useId } from "react";
 
 import { StatusChip } from "@workspace/ui/components/status-chip";
@@ -6,6 +7,8 @@ import { StatusChip } from "@workspace/ui/components/status-chip";
  * @typedef {import("@/features/games/lib/status").Chip} Chip
  * @typedef {Chip & { id: string }} CardChip
  */
+
+const CHIP_ICONS = { check: Check };
 
 /**
  * The ids a game card's link is described by, in the order they're read: its
@@ -43,15 +46,18 @@ export function useCardDescription(status) {
  * }} props
  */
 export function StatusChips({ chips, chipClassName }) {
-  return chips.map((chip, index) => (
-    <StatusChip
-      key={chip.label}
-      id={chip.id}
-      variant={chip.variant}
-      className={chipClassName(index)}
-    >
-      {chip.icon}
-      {chip.label}
-    </StatusChip>
-  ));
+  return chips.map((chip, index) => {
+    const Icon = CHIP_ICONS[chip.icon];
+    return (
+      <StatusChip
+        key={chip.label}
+        id={chip.id}
+        variant={chip.variant}
+        className={chipClassName(index)}
+      >
+        {Icon && <Icon aria-hidden="true" />}
+        {chip.label}
+      </StatusChip>
+    );
+  });
 }

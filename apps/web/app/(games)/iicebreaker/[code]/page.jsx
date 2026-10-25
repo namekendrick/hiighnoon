@@ -1,7 +1,10 @@
 import { notFound } from "next/navigation";
 
 import { APP_NAME } from "@workspace/config";
-import { findRoomByCode } from "@workspace/database/queries/iicebreaker";
+import {
+  findPlayerRooms,
+  findRoomByCode,
+} from "@workspace/database/queries/iicebreaker";
 import { liveUpdatesAreOn } from "@workspace/realtime/server";
 
 import { Room } from "@/features/iicebreaker/components/room";
@@ -25,13 +28,18 @@ export default async function RoomPage({ params }) {
 
   const player = await getCurrentPlayer();
   const viewerId = player?.id ?? null;
-  const room = await findRoomByCode(code, viewerId);
+  const moment = new Date();
+  const [room, playerRooms] = await Promise.all([
+    findRoomByCode(code, viewerId),
+    findPlayerRooms(viewerId, moment),
+  ]);
   if (!room) notFound();
 
-  const moment = new Date();
   return (
     <Room
       room={roomForViewer(room, viewerId, moment)}
+      playerRooms={playerRooms}
+      renderedAt={moment}
       viewerId={viewerId}
       viewerDate={localDateOf(player, moment)}
       isLive={liveUpdatesAreOn()}

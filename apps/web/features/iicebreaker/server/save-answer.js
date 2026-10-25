@@ -13,6 +13,7 @@ import {
 } from "@/features/iicebreaker/lib/room-refusal";
 import { answerSchema } from "@/features/iicebreaker/schemas/answer";
 import { failureReply, roomReply } from "@/features/iicebreaker/server/replies";
+import { revalidateYourRooms } from "@/features/iicebreaker/server/revalidate-your-rooms";
 import { guardAction } from "@/features/players/server/current-player";
 import { invalidFields } from "@/lib/action-response";
 import { isPrismaError } from "@/lib/prisma-error";
@@ -50,6 +51,7 @@ export async function saveAnswer(code, values) {
     );
     if (!isSaved) return NOT_IN_ROOM;
 
+    revalidateYourRooms();
     await publish(roomChannel(room.id), {
       name: "answered",
       data: { playerId: player.id },

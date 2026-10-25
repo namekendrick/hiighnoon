@@ -15,14 +15,36 @@ const fixtureGame = ({ live }) => ({
   path: "/riiddle",
 });
 
+const GIVEN_STATUS = {
+  chips: [{ label: "New riddle" }],
+  href: "/riiddle/today",
+};
+
 describe("statusFor", () => {
-  it("marks a game that isn't live as coming soon, in navy", () => {
-    expect(statusFor(fixtureGame({ live: false }))).toEqual([
-      { label: "Coming soon", variant: "inverse" },
-    ]);
+  it("gives a live game the chips and link its game gives", () => {
+    expect(statusFor(fixtureGame({ live: true }), GIVEN_STATUS)).toEqual({
+      chips: [{ label: "New riddle" }],
+      href: "/riiddle/today",
+    });
   });
 
-  it("gives a live game no chips", () => {
-    expect(statusFor(fixtureGame({ live: true }))).toEqual([]);
+  it.each([
+    ["nothing", undefined],
+    ["a card status", GIVEN_STATUS],
+  ])(
+    "marks a game that isn't live as coming soon, in navy, at its own path, when its game gives %s",
+    (_, given) => {
+      expect(statusFor(fixtureGame({ live: false }), given)).toEqual({
+        chips: [{ label: "Coming soon", variant: "inverse" }],
+        href: "/riiddle",
+      });
+    },
+  );
+
+  it("gives a live game without a card status no chips, at its own path", () => {
+    expect(statusFor(fixtureGame({ live: true }))).toEqual({
+      chips: [],
+      href: "/riiddle",
+    });
   });
 });

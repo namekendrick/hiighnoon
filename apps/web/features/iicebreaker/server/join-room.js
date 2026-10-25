@@ -11,6 +11,7 @@ import {
   roomRefusal,
 } from "@/features/iicebreaker/lib/room-refusal";
 import { failureReply, roomReply } from "@/features/iicebreaker/server/replies";
+import { revalidateYourRooms } from "@/features/iicebreaker/server/revalidate-your-rooms";
 import { guardAction } from "@/features/players/server/current-player";
 
 /**
@@ -60,11 +61,13 @@ export async function joinRoom(code) {
     });
     if (joinRefusal) return joinRefusal;
 
-    if (isNewPlace)
+    if (isNewPlace) {
+      revalidateYourRooms();
       await publish(roomChannel(roomId), {
         name: "joined",
         data: { playerId: player.id, displayName: player.displayName },
       });
+    }
 
     return await roomReply("Room joined", roomCode, player.id);
   } catch (error) {

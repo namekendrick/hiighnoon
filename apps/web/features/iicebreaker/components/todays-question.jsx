@@ -4,11 +4,16 @@ import { Eyebrow } from "@workspace/ui/components/eyebrow";
 import { Headline } from "@/features/iicebreaker/components/headline";
 import { StartRoomButton } from "@/features/iicebreaker/components/start-room-button";
 import { TopBar } from "@/features/iicebreaker/components/top-bar";
+import { YourRooms } from "@/features/iicebreaker/components/your-rooms";
 
 /**
- * @param {{ question: import("@workspace/database/queries/iicebreaker").Question | null }} props
+ * @param {object} props
+ * @param {import("@workspace/database/queries/iicebreaker").Question | null} props.question
+ * @param {import("@/features/iicebreaker/lib/your-rooms").ListedRoom[]} props.rooms
  */
-export function TodaysQuestion({ question }) {
+export function TodaysQuestion({ question, rooms }) {
+  const hasRooms = rooms.length > 0;
+
   return (
     <>
       <TopBar />
@@ -19,16 +24,26 @@ export function TodaysQuestion({ question }) {
               Today&apos;s question
             </Eyebrow>
             <Headline>{question.text}</Headline>
-            <Card className="w-full max-w-md items-center gap-5 px-6 py-6">
+          </>
+        ) : (
+          <Headline>There&apos;s no question today.</Headline>
+        )}
+        {(question || hasRooms) && (
+          <Card className="w-full max-w-md items-center gap-5 px-6 py-6">
+            {hasRooms ? (
+              <YourRooms rooms={rooms} />
+            ) : (
               <p className="text-muted-foreground text-pretty">
                 Start a room and share its link: everyone answers, and the
                 answers stay hidden until the reveal.
               </p>
-              <StartRoomButton />
-            </Card>
-          </>
-        ) : (
-          <Headline>There&apos;s no question today.</Headline>
+            )}
+            {question && (
+              <StartRoomButton>
+                {hasRooms ? "Start another room" : "Start a room"}
+              </StartRoomButton>
+            )}
+          </Card>
         )}
       </main>
     </>

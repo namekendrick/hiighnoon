@@ -34,23 +34,25 @@ const TILT_QUERY =
  *
  * @param {{
  *   game: import("@/features/games/lib/registry").Game,
- *   status?: import("@/features/games/lib/status").Chip[],
+ *   status: import("@/features/games/lib/status").CardStatus,
  *   growth: number,
  *   active?: boolean,
  *   steppedBack?: boolean,
  *   onActivate?: () => void,
- * }} props `status` holds up to three chips, in order. `steppedBack` is set
- *   while another card in the row is active.
+ * }} props `status.chips` holds up to three chips, in order. `steppedBack` is
+ *   set while another card in the row is active.
  */
 export function GameCard({
   game,
-  status = [],
+  status,
   growth,
   active = false,
   steppedBack = false,
   onActivate,
 }) {
-  const { describedBy, kindId, taglineId, chips } = useCardDescription(status);
+  const { describedBy, kindId, taglineId, chips } = useCardDescription(
+    status.chips,
+  );
 
   /** @param {import("react").PointerEvent<HTMLAnchorElement>} event */
   function followPointer(event) {
@@ -62,7 +64,7 @@ export function GameCard({
 
   return (
     <Link
-      href={game.path}
+      href={status.href}
       data-game={game.slug}
       aria-label={game.name}
       aria-describedby={describedBy}
