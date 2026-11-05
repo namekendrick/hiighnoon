@@ -34,8 +34,9 @@ export function TodaysQuestion({ question, rooms }) {
               <YourRooms rooms={rooms} />
             ) : (
               <p className="text-muted-foreground text-pretty">
-                Start a room and share its link: everyone answers, and the
-                answers stay hidden until the reveal.
+                Start a room and share its link. Everyone answers in their own
+                time, and anyone in the room can pick a player to read their
+                answer.
               </p>
             )}
             {question && (

@@ -5,9 +5,9 @@ Postgres via [Neon](https://neon.tech) with Prisma. Schema lives in `prisma/sche
 The schema holds better-auth's tables (`User`, `AuthAccount`, `Session`, `Verification`, `AuthRateLimit`), the hub's own rate-limit counters (`RateLimit`), the Resend suppression sink (`EmailSuppression`), and iicebreaker's tables:
 
 - `IicebreakerQuestion`: the questions, which `pnpm content:load` fills from the content schedules in `packages/content`. A question that rooms ask can't be deleted, so a load that would remove one fails and changes nothing.
-- `IicebreakerRoom`: a room's code, its date, the moment it closes, the question it asks and its creator. A room outlives its creator and is left without one.
+- `IicebreakerRoom`: a room's code, its date, the moment it closes, the question it asks, its creator and its host, who starts as its creator. A room outlives both and is left without them. The `reveal*` columns hold its reveal: whether it's running, the author of the answer it shows, whether that author is revealed, and a version that moves on by one with every change to the reveal or its host. Deleting the author clears the answer it shows.
 - `IicebreakerPlace`: a player's place in a room, at most one per player per room. Deleting the player or the room deletes it.
-- `IicebreakerAnswer`: a player's answer in a room, belonging to their place, so there's at most one per place and none without one. It's deleted with its place, and follows it when the place moves to another player.
+- `IicebreakerAnswer`: a player's answer in a room, belonging to their place, so there's at most one per place and none without one. It's deleted with its place, and follows it when the place moves to another player. `isHidden` marks an answer the room's creator has hidden, which is still an answer: saving it again leaves it hidden, and an answer given after its author left and rejoined starts visible, because leaving deleted the old one. `shownAt` is when the running reveal showed it, unset until then and once the reveal starts over or ends.
 
 Read-only query functions go in `src/queries/` — mutations belong in feature `server/` actions under `apps/web/features/`.
 

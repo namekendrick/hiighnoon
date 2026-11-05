@@ -2,7 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Pencil, SendHorizontal } from "lucide-react";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { useForm } from "react-hook-form";
 
 import { Button } from "@workspace/ui/components/button";
@@ -20,6 +20,7 @@ import { Textarea } from "@workspace/ui/components/textarea";
 import { cn } from "@workspace/ui/lib/utils";
 
 import { useSaveAnswer } from "@/features/iicebreaker/api/use-save-answer";
+import { HiddenMark } from "@/features/iicebreaker/components/hidden-mark";
 import { charactersOf } from "@/features/iicebreaker/lib/characters";
 import {
   MAX_ANSWER_LENGTH,
@@ -32,9 +33,13 @@ const SHOW_COUNT_FROM = MAX_ANSWER_LENGTH - 40;
  * The viewer's answer to an open room they're in: a form until they've saved
  * one, then their answer with "Edit".
  *
- * @param {{ code: string, savedAnswer: string | null }} props
+ * @param {object} props
+ * @param {string} props.code
+ * @param {string | null} props.savedAnswer
+ * @param {boolean} props.isHidden Whether the room's creator has hidden the
+ *   saved answer, which stays hidden when it's edited.
  */
-export function AnswerBox({ code, savedAnswer }) {
+export function AnswerBox({ code, savedAnswer, isHidden }) {
   const [isEditing, setIsEditing] = useState(false);
 
   if (savedAnswer === null || isEditing)
@@ -43,23 +48,38 @@ export function AnswerBox({ code, savedAnswer }) {
         code={code}
         answer={savedAnswer ?? ""}
         isEditing={isEditing}
+        isHidden={isHidden}
         onSaved={() => setIsEditing(false)}
       />
     );
 
-  return <SavedAnswer answer={savedAnswer} onEdit={() => setIsEditing(true)} />;
+  return (
+    <SavedAnswer
+      answer={savedAnswer}
+      isHidden={isHidden}
+      onEdit={() => setIsEditing(true)}
+    />
+  );
 }
 
 /**
  * The viewer's saved answer, with "Edit" when it's given `onEdit`.
  *
- * @param {{ answer: string, onEdit?: () => void }} props
+ * @param {{ answer: string, isHidden: boolean, onEdit?: () => void }} props
  */
-export function SavedAnswer({ answer, onEdit }) {
+export function SavedAnswer({ answer, isHidden, onEdit }) {
+  const headingId = useId();
+
   return (
-    <Card className="gap-3 px-5 py-5 md:px-6">
+    <Card
+      role="region"
+      aria-labelledby={headingId}
+      className="gap-3 px-5 py-5 md:px-6"
+    >
       <div className="flex items-center justify-between gap-4">
-        <h2 className="text-xl">Your answer</h2>
+        <h2 id={headingId} className="text-xl">
+          Your answer
+        </h2>
         {onEdit && (
           <Button type="button" variant="outline" size="sm" onClick={onEdit}>
             <Pencil aria-hidden="true" />
@@ -67,6 +87,7 @@ export function SavedAnswer({ answer, onEdit }) {
           </Button>
         )}
       </div>
+      {isHidden && <HiddenMark>Hidden by the room&apos;s creator</HiddenMark>}
       <p className="text-lg break-words whitespace-pre-wrap">{answer}</p>
     </Card>
   );
@@ -77,9 +98,10 @@ export function SavedAnswer({ answer, onEdit }) {
  * @param {string} props.code
  * @param {string} props.answer What the text box starts with.
  * @param {boolean} props.isEditing Whether this changes a saved answer.
+ * @param {boolean} props.isHidden Whether the saved answer is hidden.
  * @param {() => void} props.onSaved
  */
-function AnswerForm({ code, answer, isEditing, onSaved }) {
+function AnswerForm({ code, answer, isEditing, isHidden, onSaved }) {
   const { mutate: saveAnswer, isPending } = useSaveAnswer(code);
 
   const form = useForm({
@@ -120,7 +142,11 @@ function AnswerForm({ code, answer, isEditing, onSaved }) {
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex min-w-0 flex-col gap-1 pt-1">
                     <FormDescription className="flex flex-wrap gap-x-3">
-                      <span>Nobody else sees it until the reveal.</span>
+                      <span>
+                        {isHidden
+                          ? "Hidden by the room's creator."
+                          : "Everyone in this room can read it."}
+                      </span>
                       {length >= SHOW_COUNT_FROM && (
                         <span
                           className={cn(

@@ -1,11 +1,10 @@
-import { useRef, useState } from "react";
-
 import { useQueryClient } from "@workspace/react-query";
 import { useLiveChannel } from "@workspace/realtime/browser";
 
 import { roomQueryKey } from "@/features/iicebreaker/api/use-room";
 import { announcementsBetween } from "@/features/iicebreaker/lib/room-announcements";
 import {
+  needsReadAgain,
   roomAfterEvent,
   roomChannel,
 } from "@/features/iicebreaker/lib/room-events";
@@ -14,35 +13,28 @@ import { issueRoomToken } from "@/features/iicebreaker/server/issue-room-token";
 
 /**
  * @typedef {import("@/features/iicebreaker/lib/room-for-viewer").ViewedRoom} ViewedRoom
- * @typedef {{ id: number, text: string }} Announcement
  */
-
-// A live region reads out each line as it's added, so it only needs the last
-// few.
-const ANNOUNCEMENTS_KEPT = 5;
 
 /**
  * Keeps the room's query in step with the room's channel while live updates
- * are on and the viewer is in the open room, and gives what to announce of
- * other players joining and answering, and who has the room open.
+ * are on and the viewer is in the open room, and announces other players
+ * joining and answering, and the room's creator hiding or unhiding the
+ * viewer's answer.
  *
  * @param {ViewedRoom} room As the viewer sees it now.
  * @param {string | null} viewerId
  * @param {boolean} isLive Whether live updates are on.
- * @returns {{ announcements: Announcement[], presentIds: string[] }}
- *   `presentIds` is empty while the viewer isn't following the room.
+ * @param {(texts: string[]) => void} announce
+ * @returns {string[]} The ids of the players who have the room open, or none
+ *   while the viewer isn't following it.
  */
-export const useLiveRoom = (room, viewerId, isLive) => {
+export const useLiveRoom = (room, viewerId, isLive, announce) => {
   const queryClient = useQueryClient();
-  const [announcements, setAnnouncements] = useState(
-    /** @type {Announcement[]} */ ([]),
-  );
-  const nextAnnouncementId = useRef(0);
   const queryKey = roomQueryKey(room.code);
 
   const readAgain = () => queryClient.invalidateQueries({ queryKey });
 
-  const presentIds = useLiveChannel({
+  return useLiveChannel({
     channel: isLive && roomStage(room) === "in" ? roomChannel(room.id) : null,
     requestToken: () => tokenFor(room.code),
     onEvent: (event) => {
@@ -52,23 +44,12 @@ export const useLiveRoom = (room, viewerId, isLive) => {
 
       const after = roomAfterEvent(before, viewerId, event);
       queryClient.setQueryData(queryKey, after);
-
-      const news = announcementsBetween(before, after).map((text) => ({
-        id: nextAnnouncementId.current++,
-        text,
-      }));
-      if (news.length > 0)
-        setAnnouncements((current) =>
-          [...current, ...news].slice(-ANNOUNCEMENTS_KEPT),
-        );
+      announce(announcementsBetween(before, after));
 
       // A read or a write in flight can reply with the room as it was before
-      // this event, and the viewer's own answer, saved in another tab, comes
-      // only with a read.
-      const isViewersAnswer =
-        event.name === "answered" && event.data?.playerId === viewerId;
+      // this event.
       if (
-        isViewersAnswer ||
+        needsReadAgain(after, event) ||
         queryClient.isFetching({ queryKey }) > 0 ||
         queryClient.isMutating() > 0
       )
@@ -76,8 +57,6 @@ export const useLiveRoom = (room, viewerId, isLive) => {
     },
     onResync: readAgain,
   });
-
-  return { announcements, presentIds };
 };
 
 /**

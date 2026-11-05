@@ -11,6 +11,7 @@
     "lint": "eslint . --max-warnings 0",
     "lint:fix": "eslint . --fix",
     "test": "vitest run",
+    "test:e2e": "playwright test",
     "db:seed": "node scripts/seed.js",
     "content:check": "node scripts/check-content.js",
     "content:load": "node scripts/load-content.js"
@@ -38,6 +39,7 @@
     "zod": "^4.3.6"
   },
   "devDependencies": {
+    "@playwright/test": "1.63.0",
     "@workspace/eslint-config": "workspace:*",
     "dotenv": "^17.2.3",
     "prisma": "7.1.0",

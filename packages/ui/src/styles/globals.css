@@ -123,6 +123,36 @@
   --iicebreaker-blob-3: var(--iicebreaker-mint);
   --iicebreaker-frost: color-mix(in oklab, var(--ground) 50%, transparent);
 
+  /* The rainbow a revealed author's name sweeps through. On the light surface
+     iicebreaker's colours are mixed with black, which keeps more of their
+     colour than navy would, until each reads at 4.8:1 or more, as does every
+     colour the sweep passes through between them. */
+  --iicebreaker-rainbow-candy: color-mix(
+    in oklab,
+    var(--iicebreaker-candy) 74%,
+    black
+  );
+  --iicebreaker-rainbow-lemon: color-mix(
+    in oklab,
+    var(--iicebreaker-lemon) 61%,
+    black
+  );
+  --iicebreaker-rainbow-mint: color-mix(
+    in oklab,
+    var(--iicebreaker-mint) 60%,
+    black
+  );
+  --iicebreaker-rainbow-start: color-mix(
+    in oklab,
+    var(--iicebreaker-start) 93%,
+    black
+  );
+  --iicebreaker-rainbow-lilac: color-mix(
+    in oklab,
+    var(--iicebreaker-lilac) 66%,
+    black
+  );
+
   --piicasso-start: #ffd6c6;
   --piicasso-end: #ff86ad;
   --piicasso-ink: #3b0d2e;
@@ -276,6 +306,18 @@
 
   /* A thicker frost dims iicebreaker's blobs in dark. */
   --iicebreaker-frost: color-mix(in oklab, var(--ground) 75%, transparent);
+
+  /* On the dark surface iicebreaker's colours read at 6.9:1 or more as they
+     are, but its start colour only at 3.8:1, so ink lifts it to 5.2:1. */
+  --iicebreaker-rainbow-candy: var(--iicebreaker-candy);
+  --iicebreaker-rainbow-lemon: var(--iicebreaker-lemon);
+  --iicebreaker-rainbow-mint: var(--iicebreaker-mint);
+  --iicebreaker-rainbow-start: color-mix(
+    in oklab,
+    var(--iicebreaker-start) 80%,
+    var(--ink)
+  );
+  --iicebreaker-rainbow-lilac: var(--iicebreaker-lilac);
 }
 
 /* `data-game="<slug>"` exposes that game's accent as the game tokens.
@@ -999,5 +1041,34 @@ body,
   .shimmer-text {
     color: var(--muted-foreground);
     -webkit-text-fill-color: var(--muted-foreground);
+  }
+}
+
+/* iicebreaker's colours sweeping across a revealed author's name, once in the
+   time the name decode shows it in rainbow. */
+.rainbow-text {
+  background: linear-gradient(
+    100deg,
+    var(--iicebreaker-rainbow-candy),
+    var(--iicebreaker-rainbow-lemon),
+    var(--iicebreaker-rainbow-mint),
+    var(--iicebreaker-rainbow-start),
+    var(--iicebreaker-rainbow-lilac),
+    var(--iicebreaker-rainbow-candy)
+  );
+  background-size: 200% 100%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  animation: shimmer 2s linear infinite;
+}
+
+/* The hub-wide rule stops the sweep, so the still frame shows solid text in
+   iicebreaker's accent. */
+@media (prefers-reduced-motion: reduce) {
+  .rainbow-text {
+    color: var(--iicebreaker-rainbow-start);
+    -webkit-text-fill-color: var(--iicebreaker-rainbow-start);
   }
 }

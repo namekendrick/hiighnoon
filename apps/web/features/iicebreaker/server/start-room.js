@@ -22,8 +22,8 @@ const CODE_RETRIES = 5;
 
 /**
  * Starts a room asking the question the acting player sees today, with them
- * as its creator and its first player, and returns its code. The room closes
- * when their local date ends.
+ * as its creator, its host and its first player, and returns its code. The
+ * room closes when their local date ends.
  */
 export async function startRoom() {
   const { player, refusal } = await guardAction({ requireDisplayName: true });
@@ -66,7 +66,8 @@ export async function startRoom() {
 }
 
 /**
- * Creates the room and its creator's place in one write, under a new code.
+ * Creates the room, hosted by its creator, and the creator's place in one
+ * write, under a new code.
  *
  * @param {{ date: string, closesAt: Date, questionId: string, creatorId: string }} room
  * @returns {Promise<string>} The room's code.
@@ -78,6 +79,7 @@ async function createRoom(room) {
       await prisma.iicebreakerRoom.create({
         data: {
           ...room,
+          hostId: room.creatorId,
           code,
           places: { create: { playerId: room.creatorId } },
         },

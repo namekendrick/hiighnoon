@@ -23,6 +23,19 @@ async function readPlaces(tx, where) {
   }));
 }
 
+/**
+ * @param {TransactionClient} tx
+ * @param {import("@workspace/database").Prisma.IicebreakerRoomWhereInput} where
+ * @returns {Promise<string[]>}
+ */
+async function readRoomIds(tx, where) {
+  const rooms = await tx.iicebreakerRoom.findMany({
+    where,
+    select: { id: true },
+  });
+  return rooms.map(({ id }) => id);
+}
+
 /** @type {MergeStep} */
 export const iicebreakerStep = {
   name: "iicebreaker",
@@ -32,14 +45,12 @@ export const iicebreakerStep = {
       playerId,
       roomId: { in: guestPlaces.map(({ roomId }) => roomId) },
     });
-    const createdRooms = await tx.iicebreakerRoom.findMany({
-      where: { creatorId: guestId },
-      select: { id: true },
-    });
     const plan = planMerge({
       guestPlaces,
       playerPlaces,
-      createdRoomIds: createdRooms.map(({ id }) => id),
+      createdRoomIds: await readRoomIds(tx, { creatorId: guestId }),
+      hostedRoomIds: await readRoomIds(tx, { hostId: guestId }),
+      revealAuthorRoomIds: await readRoomIds(tx, { revealAuthorId: guestId }),
     });
 
     /** @param {string[]} roomIds */
@@ -73,5 +84,40 @@ export const iicebreakerStep = {
         where: { id: { in: plan.changeCreators } },
         data: { creatorId: playerId },
       });
+    // A reveal can move on between the reads and these writes, changing its
+    // host or the answer it shows, so they change only the rooms that still
+    // name the guest, and mark an answer shown only where the reveal shows it.
+    // Each room's version moves on once, however much of its reveal changes.
+    if (plan.changeRevealVersions.length > 0)
+      await tx.iicebreakerRoom.updateMany({
+        where: {
+          id: { in: plan.changeRevealVersions },
+          OR: [{ hostId: guestId }, { revealAuthorId: guestId }],
+        },
+        data: { revealVersion: { increment: 1 } },
+      });
+    if (plan.changeHosts.length > 0)
+      await tx.iicebreakerRoom.updateMany({
+        where: { id: { in: plan.changeHosts }, hostId: guestId },
+        data: { hostId: playerId },
+      });
+    if (plan.changeRevealAuthors.length > 0) {
+      await tx.iicebreakerRoom.updateMany({
+        where: {
+          id: { in: plan.changeRevealAuthors },
+          revealAuthorId: guestId,
+        },
+        data: { revealAuthorId: playerId },
+      });
+      await tx.iicebreakerAnswer.updateMany({
+        where: {
+          playerId,
+          roomId: { in: plan.changeRevealAuthors },
+          shownAt: null,
+          place: { room: { revealAuthorId: playerId } },
+        },
+        data: { shownAt: new Date() },
+      });
+    }
   },
 };

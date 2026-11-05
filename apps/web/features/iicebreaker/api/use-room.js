@@ -20,8 +20,8 @@ export const roomQueryKey = (code) => ["iicebreaker", "room", code];
 
 /**
  * The room as the current player sees it, which closes at its closing moment by
- * the browser's clock. The server's refusals still decide when the clocks
- * disagree.
+ * the browser's clock, taking its reveal with it. The server's refusals still
+ * decide when the clocks disagree.
  *
  * @param {ViewedRoom} renderedRoom As the page rendered it.
  * @returns {ViewedRoom}
@@ -41,7 +41,10 @@ export const useRoom = (renderedRoom) => {
   const hasClosed = useHasClosed(room);
 
   return useMemo(
-    () => (room.isOpen && hasClosed ? { ...room, isOpen: false } : room),
+    () =>
+      room.isOpen && hasClosed
+        ? { ...room, isOpen: false, reveal: null }
+        : room,
     [room, hasClosed],
   );
 };

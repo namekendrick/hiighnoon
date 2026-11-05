@@ -7,8 +7,7 @@ import { getCurrentPlayer } from "@/features/players/server/current-player";
 
 /**
  * The room with `code` as the current player sees it, the same room its page
- * renders, for the browser to read it again. A player in the room sees their
- * own answer, and anyone else, nobody included, sees only who has answered.
+ * renders, for the browser to read it again.
  *
  * @param {unknown} code The room's code.
  */

@@ -9,18 +9,39 @@ import { prisma } from "@workspace/database";
  */
 
 /**
- * A room as read for one viewer.
+ * A room's host and its reveal, as stored.
  *
- * @typedef {object} Room
+ * @typedef {object} RevealColumns
+ * @property {string | null} hostId Its host's id, whether or not they still
+ *   hold a place in it, or `null` once they're deleted.
+ * @property {boolean} revealIsRunning
+ * @property {string | null} revealAuthorId The author of the answer its
+ *   reveal shows, or `null` while it shows none.
+ * @property {boolean} revealIsAuthorRevealed
+ * @property {number} revealVersion
+ */
+
+/**
+ * A room as read, the same for every viewer. It holds every answer's text, so
+ * it must never reach a browser as it is: iicebreaker's viewer function decides
+ * who reads which answer.
+ *
+ * @typedef {RoomFields & RevealColumns} Room
+ */
+
+/**
+ * @typedef {object} RoomFields
  * @property {string} id
  * @property {string} code
  * @property {string} date `YYYY-MM-DD`, its creator's local date when they started it.
  * @property {Date} closesAt
  * @property {{ text: string }} question
- * @property {{ player: { id: string, displayName: string | null }, answer: { text: string | null } | null }[]} places
+ * @property {string | null} creatorId Its creator's id, whether or not they
+ *   still hold a place in it, or `null` once they're deleted.
+ * @property {{ player: { id: string, displayName: string | null }, answer: { text: string, isHidden: boolean, shownAt: Date | null } | null }[]} places
  *   Its players' places, in the order they joined, each with its answer, or
- *   `null` before one is given. Only the viewer's own answer is read with its
- *   text: everyone else's text is `null`.
+ *   `null` before one is given. `shownAt` is when the running reveal showed
+ *   the answer, or `null` while it hasn't.
  */
 
 /**
@@ -45,6 +66,15 @@ import { prisma } from "@workspace/database";
  *   player's answers was first saved, in any room they're still in, open or
  *   closed, or `null` without one.
  */
+
+/** Selects a room's {@link RevealColumns}. */
+export const REVEAL_COLUMNS = {
+  hostId: true,
+  revealIsRunning: true,
+  revealAuthorId: true,
+  revealIsAuthorRevealed: true,
+  revealVersion: true,
+};
 
 /**
  * iicebreaker's scheduled dates from the launch date on, sorted. Rows dated
@@ -73,48 +103,31 @@ export async function findQuestionByDate(date) {
 }
 
 /**
- * The room with `code` as read for `viewerId`, with its players' current
- * display names, or `null`.
+ * The room with `code`, with its players' current display names, or `null`.
  *
  * @param {string} code A room code, in lowercase.
- * @param {string | null} viewerId The viewing player's id, or `null` for nobody.
  * @returns {Promise<Room | null>}
  */
-export async function findRoomByCode(code, viewerId) {
-  const [room, viewerAnswer] = await Promise.all([
-    prisma.iicebreakerRoom.findUnique({
-      where: { code },
-      select: {
-        id: true,
-        code: true,
-        date: true,
-        closesAt: true,
-        question: { select: { text: true } },
-        places: {
-          orderBy: [{ joinedAt: "asc" }, { playerId: "asc" }],
-          select: {
-            player: { select: { id: true, displayName: true } },
-            answer: { select: { playerId: true } },
-          },
+export async function findRoomByCode(code) {
+  return prisma.iicebreakerRoom.findUnique({
+    where: { code },
+    select: {
+      id: true,
+      code: true,
+      date: true,
+      closesAt: true,
+      question: { select: { text: true } },
+      creatorId: true,
+      ...REVEAL_COLUMNS,
+      places: {
+        orderBy: [{ joinedAt: "asc" }, { playerId: "asc" }],
+        select: {
+          player: { select: { id: true, displayName: true } },
+          answer: { select: { text: true, isHidden: true, shownAt: true } },
         },
       },
-    }),
-    viewerId
-      ? prisma.iicebreakerAnswer.findFirst({
-          where: { playerId: viewerId, place: { room: { code } } },
-          select: { text: true },
-        })
-      : null,
-  ]);
-  if (!room) return null;
-
-  return {
-    ...room,
-    places: room.places.map(({ player, answer }) => ({
-      player,
-      answer: player.id === viewerId ? viewerAnswer : answer && { text: null },
-    })),
-  };
+    },
+  });
 }
 
 /**

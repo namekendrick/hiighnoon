@@ -30,7 +30,7 @@ export default async function RoomPage({ params }) {
   const viewerId = player?.id ?? null;
   const moment = new Date();
   const [room, playerRooms] = await Promise.all([
-    findRoomByCode(code, viewerId),
+    findRoomByCode(code),
     findPlayerRooms(viewerId, moment),
   ]);
   if (!room) notFound();

@@ -16,10 +16,18 @@ import {
 } from "@/features/iicebreaker/components/answer-box";
 import { Headline } from "@/features/iicebreaker/components/headline";
 import { InviteButton } from "@/features/iicebreaker/components/invite-button";
+import { OpenAnswer } from "@/features/iicebreaker/components/open-answer";
 import { PlayersPanel } from "@/features/iicebreaker/components/players-panel";
+import { RevealEntry } from "@/features/iicebreaker/components/reveal-entry";
+import { RevealInvitation } from "@/features/iicebreaker/components/reveal-invitation";
+import { RevealPanel } from "@/features/iicebreaker/components/reveal-panel";
 import { RoomDay } from "@/features/iicebreaker/components/room-day";
 import { StartRoomButton } from "@/features/iicebreaker/components/start-room-button";
 import { TopBar } from "@/features/iicebreaker/components/top-bar";
+import { useAnnouncements } from "@/features/iicebreaker/components/use-announcements";
+import { useOpenAnswer } from "@/features/iicebreaker/components/use-open-answer";
+import { useRevealView } from "@/features/iicebreaker/components/use-reveal-view";
+import { takeOverNotice } from "@/features/iicebreaker/lib/room-announcements";
 import { playersWithPresence } from "@/features/iicebreaker/lib/room-presence";
 import { roomStage } from "@/features/iicebreaker/lib/room-stage";
 import { wayBack } from "@/features/iicebreaker/lib/your-rooms";
@@ -47,7 +55,8 @@ export function Room({
 }) {
   const room = useRoom(renderedRoom);
   const stage = roomStage(room);
-  const { announcements, presentIds } = useLiveRoom(room, viewerId, isLive);
+  const { announcements, announce } = useAnnouncements();
+  const presentIds = useLiveRoom(room, viewerId, isLive, announce);
   const { mutate: join, isPending: isJoining } = useJoinRoom(room.code);
 
   // The page's moment until the browser's clock is read, so the first render
@@ -66,6 +75,34 @@ export function Room({
     if (stage === "joinable") join();
   }, [stage, join]);
 
+  const players = playersWithPresence(room.players, presentIds);
+  const openAnswer = useOpenAnswer(room);
+  const revealView = useRevealView(room, {
+    viewerId,
+    isLive,
+    players,
+    announce,
+  });
+  // Following keeps the answer that was open, so that stopping goes back to
+  // it.
+  const shownAnswer = revealView.isUp ? null : openAnswer.player;
+  const viewerAnswerIsHidden = room.players.some(
+    (player) => player.isViewer && player.isHidden,
+  );
+
+  const readAnswer = (
+    /** @type {string} */ playerId,
+    /** @type {HTMLButtonElement} */ button,
+  ) => {
+    revealView.stepAway();
+    if (playerId === shownAnswer?.id) openAnswer.close();
+    else openAnswer.open(playerId, button);
+  };
+  const goOnReveal = () => {
+    openAnswer.clear();
+    revealView.goOn();
+  };
+
   return (
     <>
       <TopBar>{room.isOpen && <InviteButton code={room.code} />}</TopBar>
@@ -77,6 +114,13 @@ export function Room({
             )}
             <Headline>{room.question}</Headline>
           </div>
+          {revealView.invitingHost && (
+            <RevealInvitation
+              ref={revealView.entry}
+              hostName={revealView.invitingHost.displayName}
+              onFollow={revealView.goOn}
+            />
+          )}
           {stage === "closed" && (
             <Notice
               action={
@@ -110,22 +154,77 @@ export function Room({
             </Button>
           )}
           {stage === "in" && (
-            <AnswerBox code={room.code} savedAnswer={room.viewerAnswer} />
+            // Hidden rather than unmounted while an answer or the reveal is
+            // up, so an answer being written or edited keeps its draft.
+            <div hidden={shownAnswer !== null || revealView.isUp}>
+              <AnswerBox
+                code={room.code}
+                savedAnswer={room.viewerAnswer}
+                isHidden={viewerAnswerIsHidden}
+              />
+            </div>
           )}
-          {stage === "closed" && room.viewerAnswer !== null && (
-            <SavedAnswer answer={room.viewerAnswer} />
+          {stage === "closed" && !shownAnswer && room.viewerAnswer !== null && (
+            <SavedAnswer
+              answer={room.viewerAnswer}
+              isHidden={viewerAnswerIsHidden}
+            />
+          )}
+          {shownAnswer && (
+            <OpenAnswer
+              key={shownAnswer.id}
+              code={room.code}
+              player={shownAnswer}
+              index={openAnswer.index}
+              viewerIsCreator={room.viewerIsCreator}
+              closeLabel={
+                stage === "closed" && room.viewerAnswer === null
+                  ? "Close"
+                  : "Back to your answer"
+              }
+              onClose={openAnswer.close}
+            />
+          )}
+          {revealView.isUp && (
+            <RevealPanel
+              room={room}
+              isHost={revealView.isHost}
+              takerName={revealView.takerName}
+              onMove={revealView.moveOn}
+              onStepAway={revealView.stepAway}
+            />
           )}
         </div>
         <PlayersPanel
           code={room.code}
           isOpen={room.isOpen}
-          players={playersWithPresence(room.players, presentIds)}
+          players={players}
+          openAnswerId={shownAnswer?.id ?? null}
+          onRead={readAnswer}
           className="lg:self-start"
-        />
+        >
+          {revealView.reveal && !revealView.isUp && (
+            <RevealEntry
+              // A follower's way back is the invitation under the question,
+              // so that focus doesn't drop them at the foot of the players.
+              ref={revealView.isHost ? revealView.entry : undefined}
+              reveal={revealView.reveal}
+              isHost={revealView.isHost}
+              takerName={revealView.takerName}
+              onMove={(move) =>
+                revealView.moveOn(move, { onSuccess: goOnReveal })
+              }
+              onBack={goOnReveal}
+            />
+          )}
+        </PlayersPanel>
         <div aria-live="polite" className="sr-only">
           {announcements.map(({ id, text }) => (
             <p key={id}>{text}</p>
           ))}
+          {revealView.takerName && (
+            <p>{takeOverNotice(revealView.takerName)}</p>
+          )}
           {renderedRoom.isOpen && !room.isOpen && <p>This room has closed.</p>}
         </div>
       </main>

@@ -37,6 +37,7 @@
       "dependsOn": ["^build"],
       "inputs": ["$TURBO_DEFAULT$", "vitest.config.*"],
       "outputs": []
-    }
+    },
+    "test:e2e": { "cache": false, "passThroughEnv": ["PLAYWRIGHT_*"] }
   }
 }

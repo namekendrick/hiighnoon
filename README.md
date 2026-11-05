@@ -13,6 +13,7 @@ hiighnoon is a hub of daily games, built as a pnpm + Turborepo workspace: a Next
 | Email         | [Resend](https://resend.com), with a webhook that suppresses bounced and complained addresses                                                             |
 | Live updates  | [Ably](https://ably.com) behind `@workspace/realtime`: the server publishes an event after each write, and browsers follow with tokens it issues          |
 | Data fetching | [TanStack Query](https://tanstack.com/query) with a request-scoped client for server components                                                           |
+| Tests         | [Vitest](https://vitest.dev) for the pure modules, and [Playwright](https://playwright.dev) driving two players through the real pages in Chromium        |
 | Delivery      | GitHub Actions: CI, a Vercel preview per pull request on its own Neon branch, production deploys from `main`                                              |
 
 ## Layout
@@ -68,6 +69,16 @@ The same steps, for when you want to run them yourself:
 4. `pnpm db:migrate:deploy`, `pnpm db:seed` and `pnpm content:load`
 5. `pnpm dev`
 
+### Browser tests
+
+`pnpm test:e2e` runs the Playwright tests in `apps/web/e2e/`: two players, each a guest in a browser of their own, play through the real pages in Chromium. Install the browser once:
+
+```bash
+pnpm --filter web exec playwright install chromium
+```
+
+The tests reuse a dev server already on port 3000, or start one; with `CI` set, they start the production build instead, so `pnpm build` comes first. They need live updates, so they skip without `ABLY_API_KEY`. Each test makes two guests, and the app makes at most 30 guests an hour for each IP, so a machine that runs the tests many times in an hour can reach the limit; `pnpm db:reset` clears it.
+
 ## Make it yours
 
 1. **Name.** hiighnoon's name is `APP_NAME` in `packages/config/src/index.js`, the only place code spells it out: page titles, emails, the wordmark, and better-auth's app name read it, and lint fails on the name written anywhere else. The root `package.json` carries it too.
@@ -101,6 +112,7 @@ Run from the repo root; Turborepo fans the package-level ones out to the package
 | `pnpm build`             | Production build of every package                                            |
 | `pnpm lint`              | ESLint with zero warnings allowed                                            |
 | `pnpm test`              | Vitest                                                                       |
+| `pnpm test:e2e`          | Playwright's browser tests in Chromium                                       |
 | `pnpm content:check`     | Check every content schedule and report each game's runway, with no database |
 | `pnpm content:load`      | Load every content schedule into the database; a second run changes nothing  |
 | `pnpm format`            | Prettier with Tailwind class sorting                                         |
@@ -127,11 +139,11 @@ Run from the repo root; Turborepo fans the package-level ones out to the package
 
 The Vercel project has Git deployments disabled (`apps/web/vercel.json`); GitHub Actions build and deploy.
 
-| Workflow                | Trigger                     | What it does                                                                                                                                                     |
-| ----------------------- | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ci.yml`                | Every PR and push to `main` | Lint, test, check content, apply migrations to a throwaway Postgres, seed, load content, check a second load changes nothing, check the schema is in sync, build |
-| `deploy-preview.yml`    | PR opened or updated        | Branch Neon from `production`, migrate, load content, build, deploy a Vercel preview, comment the URLs on the PR                                                 |
-| `cleanup-preview.yml`   | PR closed                   | Delete the PR's Neon branch                                                                                                                                      |
-| `deploy-production.yml` | Push to `main`              | Migrate production and load its content over `DIRECT_URL`, then `vercel deploy --prod`                                                                           |
+| Workflow                | Trigger                     | What it does                                                                                                                                                                                                                                          |
+| ----------------------- | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ci.yml`                | Every PR and push to `main` | Lint, test, check content, apply migrations to a throwaway Postgres, seed, load content, check a second load changes nothing, check the schema is in sync, build, run the browser tests against the build and keep Playwright's report when they fail |
+| `deploy-preview.yml`    | PR opened or updated        | Branch Neon from `production`, migrate, load content, build, deploy a Vercel preview, comment the URLs on the PR                                                                                                                                      |
+| `cleanup-preview.yml`   | PR closed                   | Delete the PR's Neon branch                                                                                                                                                                                                                           |
+| `deploy-production.yml` | Push to `main`              | Migrate production and load its content over `DIRECT_URL`, then `vercel deploy --prod`                                                                                                                                                                |
 
-Repository secrets: `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`, `NEON_API_KEY`, `NEON_PROJECT_ID`, `PG_USERNAME`, `PG_DATABASE`, `DIRECT_URL`. Runtime variables live on the Vercel project; `vercel pull` fetches them during the workflow. `ABLY_API_KEY` goes there for Preview and Production, with production on an Ably app of its own.
+Repository secrets: `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`, `NEON_API_KEY`, `NEON_PROJECT_ID`, `PG_USERNAME`, `PG_DATABASE`, `DIRECT_URL`, and `ABLY_TEST_API_KEY`, the key of an Ably app kept for CI's browser tests so that they never touch production's; without it, as on pull requests from forks, they skip. Runtime variables live on the Vercel project; `vercel pull` fetches them during the workflow. `ABLY_API_KEY` goes there for Preview and Production, with production on an Ably app of its own.

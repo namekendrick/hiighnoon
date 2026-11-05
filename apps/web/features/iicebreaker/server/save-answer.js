@@ -40,7 +40,7 @@ export async function saveAnswer(code, values) {
   /** @type {string | undefined} */
   let roomId;
   try {
-    const room = await findRoomByCode(roomCode, player.id);
+    const room = await findRoomByCode(roomCode);
     roomId = room?.id;
     const answerRefusal = roomRefusal(room, player.id, "answer", new Date());
     if (answerRefusal) return answerRefusal;

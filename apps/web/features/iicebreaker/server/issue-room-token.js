@@ -30,7 +30,7 @@ export async function issueRoomToken(code) {
   /** @type {string | undefined} */
   let roomId;
   try {
-    const room = await findRoomByCode(roomCode, player.id);
+    const room = await findRoomByCode(roomCode);
     roomId = room?.id;
     const tokenRefusal = roomRefusal(
       room,

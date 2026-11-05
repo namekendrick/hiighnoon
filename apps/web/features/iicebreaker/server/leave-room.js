@@ -32,7 +32,7 @@ export async function leaveRoom(code) {
   /** @type {string | undefined} */
   let roomId;
   try {
-    const room = await findRoomByCode(roomCode, player.id);
+    const room = await findRoomByCode(roomCode);
     roomId = room?.id;
     const leaveRefusal = roomRefusal(room, player.id, "leave", new Date());
     if (leaveRefusal) return leaveRefusal;

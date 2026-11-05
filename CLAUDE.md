@@ -7,6 +7,7 @@ Commits follow `type(scope): subject` (`feat(iicebreaker): …`, `refactor(auth)
 ## Commands
 
 - `pnpm lint`, `pnpm test`, `pnpm build` from the root. Lint allows zero warnings.
+- `pnpm test:e2e` runs the Playwright tests in `apps/web/e2e/`, in Chromium; install it once with `pnpm --filter web exec playwright install chromium`. They reuse whatever server is on port 3000 or start `pnpm dev`, and with `CI` set they start the production build. They skip without `ABLY_API_KEY`. Each test makes two guests, against a limit of 30 an hour per IP that `pnpm db:reset` clears.
 - `pnpm format` runs Prettier with Tailwind class sorting.
 - `pnpm bootstrap` sets up a clone end to end: dependencies, env files, the `compose.yaml` Postgres, migrations, seed, content. The `/setup` skill runs it and troubleshoots.
 - `pnpm content:check` checks every game's content schedule and reports its runway. It reads only the files, so it needs no database, and CI runs it on every pull request.

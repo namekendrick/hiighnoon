@@ -19,7 +19,8 @@
     "format": "prettier --write \"**/*.{js,jsx,md}\"",
     "generate": "turbo run generate",
     "lint": "turbo run lint",
-    "test": "turbo run test"
+    "test": "turbo run test",
+    "test:e2e": "turbo run test:e2e"
   },
   "devDependencies": {
     "@workspace/eslint-config": "workspace:*",

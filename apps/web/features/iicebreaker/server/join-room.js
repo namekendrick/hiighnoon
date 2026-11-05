@@ -44,6 +44,8 @@ export async function joinRoom(code) {
             where: { id: locked.id },
             select: {
               closesAt: true,
+              creatorId: true,
+              hostId: true,
               places: { select: { player: { select: { id: true } } } },
             },
           })
