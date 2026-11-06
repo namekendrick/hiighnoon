@@ -8,8 +8,8 @@
 export const APP_NAME = "hiighnoon";
 
 /**
- * The hub's launch date, `YYYY-MM-DD`, where every game's schedule starts. A
- * placeholder Monday until the real date is set. Changing it means renaming
- * each schedule's files so that its first entry falls on the new date.
+ * The hub's launch date, `YYYY-MM-DD`, where every game's schedule starts.
+ * Changing it means renaming each schedule's files so that its first entry
+ * falls on the new date.
  */
-export const LAUNCH_DATE = "2027-01-04";
+export const LAUNCH_DATE = "2026-11-05";
