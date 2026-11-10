@@ -1,20 +1,20 @@
 {
-  "phrase": "Who let the dogs out?",
+  "phrase": "Head in the clouds",
   "paintings": [
     {
-      "imageUrl": "/piicasso/samples/blocks.webp",
-      "artist": "Piet Mondrian",
-      "style": "De Stijl"
+      "imageUrl": "https://pghnm0wbvkl97asg.public.blob.vercel-storage.com/piicasso/vvmwb3a5r083.webp",
+      "artist": "Pablo Picasso",
+      "style": "Cubism"
     },
     {
-      "imageUrl": "/piicasso/samples/swirl.webp",
-      "artist": "Vincent van Gogh",
-      "style": "Post-Impressionism"
+      "imageUrl": "https://pghnm0wbvkl97asg.public.blob.vercel-storage.com/piicasso/6z3xer44sb6a.webp",
+      "artist": "Tamara de Lempicka",
+      "style": "Art deco"
     },
     {
-      "imageUrl": "/piicasso/samples/waves.webp",
-      "artist": "Katsushika Hokusai",
-      "style": "Ukiyo-e"
+      "imageUrl": "https://pghnm0wbvkl97asg.public.blob.vercel-storage.com/piicasso/nx6ybtm0ucn9.webp",
+      "artist": "Henri Rousseau",
+      "style": "Naïve art"
     }
   ]
 }

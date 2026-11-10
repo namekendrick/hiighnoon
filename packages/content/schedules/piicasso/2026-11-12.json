@@ -1,20 +1,20 @@
 {
-  "phrase": "Surf’s up!",
+  "phrase": "A fish out of water",
   "paintings": [
     {
-      "imageUrl": "/piicasso/samples/shapes.webp",
-      "artist": "Wassily Kandinsky",
-      "style": "Abstract art"
+      "imageUrl": "https://pghnm0wbvkl97asg.public.blob.vercel-storage.com/piicasso/3puilqggfhyr.webp",
+      "artist": "Caspar David Friedrich",
+      "style": "Romanticism"
     },
     {
-      "imageUrl": "/piicasso/samples/drips.webp",
-      "artist": "Jackson Pollock",
-      "style": "Abstract expressionism"
+      "imageUrl": "https://pghnm0wbvkl97asg.public.blob.vercel-storage.com/piicasso/3tfsxhr4v7jm.webp",
+      "artist": "Vincent van Gogh",
+      "style": "Post-Impressionism"
     },
     {
-      "imageUrl": "/piicasso/samples/cubes.webp",
-      "artist": "Pablo Picasso",
-      "style": "Cubism"
+      "imageUrl": "https://pghnm0wbvkl97asg.public.blob.vercel-storage.com/piicasso/0k9fypcvnbq9.webp",
+      "artist": "Edvard Munch",
+      "style": "Expressionism"
     }
   ]
 }

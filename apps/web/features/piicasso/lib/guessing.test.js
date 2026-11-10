@@ -3,14 +3,16 @@ import { describe, expect, it } from "vitest";
 import { NO_PROGRESS, progressAfterGuess } from "./guessing";
 import { puzzleForPlayer } from "./puzzle-for-player";
 
+const BLOB = "https://k3x9.public.blob.vercel-storage.com";
+
 const PUZZLE = {
   id: "puzzle-10",
   date: "2026-11-14",
   phrase: "Bubble bath",
   paintings: [
-    { imageUrl: "/p/1.webp", artist: "Jackson Pollock", style: "Drip" },
-    { imageUrl: "/p/2.webp", artist: "Pablo Picasso", style: "Cubism" },
-    { imageUrl: "/p/3.webp", artist: "Piet Mondrian", style: "De Stijl" },
+    { imageUrl: `${BLOB}/1.webp`, artist: "Jackson Pollock", style: "Drip" },
+    { imageUrl: `${BLOB}/2.webp`, artist: "Pablo Picasso", style: "Cubism" },
+    { imageUrl: `${BLOB}/3.webp`, artist: "Piet Mondrian", style: "De Stijl" },
   ],
 };
 

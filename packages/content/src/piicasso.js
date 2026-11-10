@@ -71,43 +71,26 @@ export function phraseProblems(text) {
 }
 
 const BLOB_PUBLIC_HOST = /^[^.]+\.public\.blob\.vercel-storage\.com$/;
-const SITE_ROOT = "https://site.invalid";
 
 /**
  * @param {string} text
- * @param {string} [base]
  * @returns {URL | null}
  */
-function parseUrl(text, base) {
+function parseUrl(text) {
   try {
-    return new URL(text, base);
+    return new URL(text);
   } catch {
     return null;
   }
 }
 
 /**
- * Where a painting's image is: an https URL on Vercel Blob's public storage,
- * where real paintings live, or a path from the site's root, for the sample
- * paintings committed with the web app.
- *
  * @param {string} imageUrl
  * @returns {{ url: URL } | { problem: string }}
  */
-function locateImage(imageUrl) {
-  // Compared by origin, because a path that starts `//`, or that the URL
-  // parser turns into one, loads from another host.
-  const fromRoot = imageUrl.startsWith("/")
-    ? parseUrl(imageUrl, SITE_ROOT)
-    : null;
-  if (fromRoot?.origin === SITE_ROOT) return { url: fromRoot };
-
+function parseImageUrl(imageUrl) {
   const url = parseUrl(imageUrl);
-  if (!url) {
-    return {
-      problem: "The image URL is neither a URL nor a path from the site's root",
-    };
-  }
+  if (!url) return { problem: "The image URL isn't a full URL" };
   if (url.protocol !== "https:") {
     return { problem: "The image URL isn't https" };
   }
@@ -168,9 +151,9 @@ export function phraseWordsInPath(text, path) {
 
 const painting = z.strictObject({
   imageUrl: z.string().superRefine((imageUrl, ctx) => {
-    const located = locateImage(imageUrl);
-    if ("problem" in located) {
-      ctx.addIssue({ code: "custom", message: located.problem });
+    const parsed = parseImageUrl(imageUrl);
+    if ("problem" in parsed) {
+      ctx.addIssue({ code: "custom", message: parsed.problem });
     }
   }),
   artist: lineOfText("artist", MAX_ARTIST_OR_STYLE_LENGTH),
@@ -198,9 +181,9 @@ export const piicasso = {
     // problem.
     .superRefine((puzzle, ctx) => {
       puzzle.paintings.forEach(({ imageUrl }, index) => {
-        const located = locateImage(imageUrl);
-        if ("problem" in located) return;
-        const path = located.url.pathname;
+        const parsed = parseImageUrl(imageUrl);
+        if ("problem" in parsed) return;
+        const path = parsed.url.pathname;
         for (const word of phraseWordsInPath(puzzle.phrase, path)) {
           ctx.addIssue({
             code: "custom",

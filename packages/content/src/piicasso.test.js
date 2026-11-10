@@ -231,14 +231,19 @@ describe("reading piicasso's schedule", () => {
         "painting 2: imageUrl: The image URL isn't on Vercel Blob's public storage",
       ],
       [
-        "an image URL with no scheme, which would load from another host",
+        "an image path from the site's root",
+        "/piicasso/2027-01-04-2.png",
+        "painting 2: imageUrl: The image URL isn't a full URL",
+      ],
+      [
+        "an image URL with no scheme",
         "//example.com/piicasso/2027-01-04-2.png",
-        "painting 2: imageUrl: The image URL is neither a URL nor a path from the site's root",
+        "painting 2: imageUrl: The image URL isn't a full URL",
       ],
       [
         "a relative image path",
         "piicasso/2027-01-04-2.png",
-        "painting 2: imageUrl: The image URL is neither a URL nor a path from the site's root",
+        "painting 2: imageUrl: The image URL isn't a full URL",
       ],
     ])("refuses %s", (_, imageUrl, message) => {
       const puzzle = withSecondPainting((painting) => ({
@@ -261,12 +266,6 @@ describe("reading piicasso's schedule", () => {
         "Golden hour",
         `${BLOB}/piicasso/Hour-Glass.png`,
         "hour",
-      ],
-      [
-        "a word of the phrase from the site's root",
-        "Golden hour",
-        "/samples/golden.png",
-        "golden",
       ],
       [
         "a word with an apostrophe, by its letters, once its path is decoded",
@@ -306,8 +305,8 @@ describe("reading piicasso's schedule", () => {
     });
 
     it.each([
-      ["a slash", "Less is more", "/piicasso/samples/swirl.webp"],
-      ["a dot", "Cobweb corner", "/piicasso/samples/cob.webp"],
+      ["a slash", "Less is more", `${BLOB}/piicasso/tables/swirl.webp`],
+      ["a dot", "Cobweb corner", `${BLOB}/piicasso/cob.webp`],
     ])(
       "accepts an image path that spells a word of the phrase only across %s",
       (_, phrase, imageUrl) => {
@@ -319,15 +318,6 @@ describe("reading piicasso's schedule", () => {
         expect(readPuzzle({ ...puzzle, phrase }).problems).toEqual([]);
       },
     );
-
-    it("accepts an image path from the site's root", () => {
-      const puzzle = withSecondPainting((painting) => ({
-        ...painting,
-        imageUrl: "/samples/canvas-2.png",
-      }));
-
-      expect(readPuzzle(puzzle).problems).toEqual([]);
-    });
 
     it("accepts an artist and a style of 60 characters", () => {
       const puzzle = withSecondPainting((painting) => ({

@@ -3,7 +3,7 @@ import { prisma } from "@workspace/database";
 
 /**
  * @typedef {object} Painting
- * @property {string} imageUrl An https URL, or a path from the site's root.
+ * @property {string} imageUrl An https URL on Vercel Blob's public storage.
  * @property {string} artist
  * @property {string} style
  */

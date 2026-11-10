@@ -9,7 +9,7 @@ const PUZZLE = {
   phrase: "Don't rock-a-bye, baby!",
   paintings: [
     {
-      imageUrl: "/piicasso/samples/drips.webp",
+      imageUrl: "https://k3x9.public.blob.vercel-storage.com/p/1.webp",
       artist: "Jackson Pollock",
       style: "Abstract expressionism",
     },
@@ -19,7 +19,7 @@ const PUZZLE = {
       style: "Cubism",
     },
     {
-      imageUrl: "/piicasso/samples/blocks.webp",
+      imageUrl: "https://k3x9.public.blob.vercel-storage.com/p/3.webp",
       artist: "Piet Mondrian",
       style: "De Stijl",
     },
@@ -99,9 +99,9 @@ describe("puzzleForPlayer, before any guess", () => {
 
   it("gives the paintings' image URLs, in order, without their artists or styles", () => {
     expect(puzzleForPlayer(PUZZLE, null).paintings).toEqual([
-      { imageUrl: "/piicasso/samples/drips.webp" },
+      { imageUrl: "https://k3x9.public.blob.vercel-storage.com/p/1.webp" },
       { imageUrl: "https://k3x9.public.blob.vercel-storage.com/p/2.webp" },
-      { imageUrl: "/piicasso/samples/blocks.webp" },
+      { imageUrl: "https://k3x9.public.blob.vercel-storage.com/p/3.webp" },
     ]);
   });
 
@@ -165,9 +165,9 @@ describe("puzzleForPlayer, while it's under way", () => {
     expect(viewed).not.toHaveProperty("phrase");
     expect(viewed).not.toHaveProperty("result");
     expect(viewed.paintings).toEqual([
-      { imageUrl: "/piicasso/samples/drips.webp" },
+      { imageUrl: "https://k3x9.public.blob.vercel-storage.com/p/1.webp" },
       { imageUrl: "https://k3x9.public.blob.vercel-storage.com/p/2.webp" },
-      { imageUrl: "/piicasso/samples/blocks.webp" },
+      { imageUrl: "https://k3x9.public.blob.vercel-storage.com/p/3.webp" },
     ]);
   });
 
@@ -234,7 +234,7 @@ describe("puzzleForPlayer, once it has ended", () => {
       phrase: "Don't rock-a-bye, baby!",
       paintings: [
         {
-          imageUrl: "/piicasso/samples/drips.webp",
+          imageUrl: "https://k3x9.public.blob.vercel-storage.com/p/1.webp",
           artist: "Jackson Pollock",
           style: "Abstract expressionism",
         },
@@ -244,7 +244,7 @@ describe("puzzleForPlayer, once it has ended", () => {
           style: "Cubism",
         },
         {
-          imageUrl: "/piicasso/samples/blocks.webp",
+          imageUrl: "https://k3x9.public.blob.vercel-storage.com/p/3.webp",
           artist: "Piet Mondrian",
           style: "De Stijl",
         },

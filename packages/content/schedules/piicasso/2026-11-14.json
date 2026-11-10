@@ -1,20 +1,20 @@
 {
-  "phrase": "Mind the gap.",
+  "phrase": "A piece of cake",
   "paintings": [
     {
-      "imageUrl": "/piicasso/samples/fields.webp",
-      "artist": "Mark Rothko",
-      "style": "Colour field"
+      "imageUrl": "https://pghnm0wbvkl97asg.public.blob.vercel-storage.com/piicasso/r4hvg66jxtih.webp",
+      "artist": "Pablo Picasso",
+      "style": "Cubism"
     },
     {
-      "imageUrl": "/piicasso/samples/dots.webp",
-      "artist": "Georges Seurat",
-      "style": "Pointillism"
+      "imageUrl": "https://pghnm0wbvkl97asg.public.blob.vercel-storage.com/piicasso/e61ias0k3897.webp",
+      "artist": "Vincent van Gogh",
+      "style": "Post-Impressionism"
     },
     {
-      "imageUrl": "/piicasso/samples/drips.webp",
-      "artist": "Jackson Pollock",
-      "style": "Abstract expressionism"
+      "imageUrl": "https://pghnm0wbvkl97asg.public.blob.vercel-storage.com/piicasso/8qivxz2ibz12.webp",
+      "artist": "Claude Monet",
+      "style": "Impressionism"
     }
   ]
 }

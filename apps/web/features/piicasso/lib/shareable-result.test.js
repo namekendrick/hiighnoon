@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest";
 import { puzzleForPlayer } from "./puzzle-for-player";
 import { shareableResult } from "./shareable-result";
 
+const BLOB = "https://k3x9.public.blob.vercel-storage.com";
+
 const HUB_URL = "https://hub.example.test";
 
 // Puzzle #42, as read.
@@ -11,9 +13,9 @@ const PUZZLE = {
   date: "2026-12-16",
   phrase: "Don't rock-a-bye, baby!",
   paintings: [
-    { imageUrl: "/p/1.webp", artist: "Jackson Pollock", style: "Drip" },
-    { imageUrl: "/p/2.webp", artist: "Pablo Picasso", style: "Cubism" },
-    { imageUrl: "/p/3.webp", artist: "Piet Mondrian", style: "De Stijl" },
+    { imageUrl: `${BLOB}/1.webp`, artist: "Jackson Pollock", style: "Drip" },
+    { imageUrl: `${BLOB}/2.webp`, artist: "Pablo Picasso", style: "Cubism" },
+    { imageUrl: `${BLOB}/3.webp`, artist: "Piet Mondrian", style: "De Stijl" },
   ],
 };
 

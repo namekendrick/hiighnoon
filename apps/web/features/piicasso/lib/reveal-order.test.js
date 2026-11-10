@@ -4,14 +4,16 @@ import { NO_PROGRESS, progressAfterGuess } from "./guessing";
 import { puzzleForPlayer } from "./puzzle-for-player";
 import { revealOrder } from "./reveal-order";
 
+const BLOB = "https://k3x9.public.blob.vercel-storage.com";
+
 const PUZZLE = {
   id: "puzzle-3",
   date: "2026-11-07",
   phrase: "Don't rock-a-bye, baby!",
   paintings: [
-    { imageUrl: "/p/1.webp", artist: "Jackson Pollock", style: "Drip" },
-    { imageUrl: "/p/2.webp", artist: "Pablo Picasso", style: "Cubism" },
-    { imageUrl: "/p/3.webp", artist: "Piet Mondrian", style: "De Stijl" },
+    { imageUrl: `${BLOB}/1.webp`, artist: "Jackson Pollock", style: "Drip" },
+    { imageUrl: `${BLOB}/2.webp`, artist: "Pablo Picasso", style: "Cubism" },
+    { imageUrl: `${BLOB}/3.webp`, artist: "Piet Mondrian", style: "De Stijl" },
   ],
 };
 
