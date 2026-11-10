@@ -9,8 +9,8 @@ import {
   ROOM_NOT_FOUND,
   roomRefusal,
 } from "@/features/iicebreaker/lib/room-refusal";
-import { failureReply } from "@/features/iicebreaker/server/replies";
 import { guardAction } from "@/features/players/server/current-player";
+import { failureReply } from "@/lib/action-response";
 
 /**
  * A token that lets the acting player follow the room with `code` live, and be

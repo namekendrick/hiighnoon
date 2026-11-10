@@ -2,8 +2,9 @@
 
 import { readRoomCode } from "@/features/iicebreaker/lib/room-code";
 import { ROOM_NOT_FOUND } from "@/features/iicebreaker/lib/room-refusal";
-import { failureReply, roomReply } from "@/features/iicebreaker/server/replies";
+import { roomReply } from "@/features/iicebreaker/server/replies";
 import { getCurrentPlayer } from "@/features/players/server/current-player";
+import { failureReply } from "@/lib/action-response";
 
 /**
  * The room with `code` as the current player sees it, the same room its page

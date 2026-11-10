@@ -10,8 +10,9 @@ import {
   ROOM_NOT_FOUND,
   roomRefusal,
 } from "@/features/iicebreaker/lib/room-refusal";
-import { failureReply, roomReply } from "@/features/iicebreaker/server/replies";
+import { roomReply } from "@/features/iicebreaker/server/replies";
 import { guardAction } from "@/features/players/server/current-player";
+import { failureReply } from "@/lib/action-response";
 
 const ANSWER_GONE = { status: 404, message: "That answer has gone." };
 

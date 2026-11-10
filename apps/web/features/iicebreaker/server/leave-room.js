@@ -11,9 +11,10 @@ import {
   ROOM_NOT_FOUND,
   roomRefusal,
 } from "@/features/iicebreaker/lib/room-refusal";
-import { failureReply, roomReply } from "@/features/iicebreaker/server/replies";
+import { roomReply } from "@/features/iicebreaker/server/replies";
 import { revalidateYourRooms } from "@/features/iicebreaker/server/revalidate-your-rooms";
 import { guardAction } from "@/features/players/server/current-player";
+import { failureReply } from "@/lib/action-response";
 
 /**
  * Removes the acting player's place in the room with `code`, which takes their

@@ -10,9 +10,10 @@ import {
   hasPlace,
   roomRefusal,
 } from "@/features/iicebreaker/lib/room-refusal";
-import { failureReply, roomReply } from "@/features/iicebreaker/server/replies";
+import { roomReply } from "@/features/iicebreaker/server/replies";
 import { revalidateYourRooms } from "@/features/iicebreaker/server/revalidate-your-rooms";
 import { guardAction } from "@/features/players/server/current-player";
+import { failureReply } from "@/lib/action-response";
 
 /**
  * Gives the acting player a place in the room with `code`, and returns the

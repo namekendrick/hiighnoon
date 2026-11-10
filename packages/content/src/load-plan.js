@@ -17,13 +17,43 @@ import { latestStartedDate } from "./dates.js";
  */
 
 /**
+ * @param {unknown} value
+ * @returns {value is Record<string, unknown>}
+ */
+function isJsonObject(value) {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+/**
+ * Whether two JSON values hold the same values. An object's keys may come in
+ * any order, because Postgres's jsonb hands objects back in an order of its own.
+ *
+ * @param {unknown} a
+ * @param {unknown} b
+ * @returns {boolean}
+ */
+function sameJson(a, b) {
+  if (Array.isArray(a) && Array.isArray(b)) {
+    return a.length === b.length && a.every((item, i) => sameJson(item, b[i]));
+  }
+  if (isJsonObject(a) && isJsonObject(b)) {
+    const keys = Object.keys(a);
+    return (
+      keys.length === Object.keys(b).length &&
+      keys.every((key) => Object.hasOwn(b, key) && sameJson(a[key], b[key]))
+    );
+  }
+  return a === b;
+}
+
+/**
  * @param {import("./schedule.js").Entry} entry
  * @param {Row} row
  * @returns {boolean}
  */
 function rowDiffers(entry, row) {
   return Object.entries(entry.fields).some(
-    ([column, value]) => row[column] !== value,
+    ([column, value]) => !sameJson(row[column], value),
   );
 }
 

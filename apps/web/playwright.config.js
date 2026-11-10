@@ -3,8 +3,8 @@ import { fileURLToPath } from "node:url";
 import { defineConfig, devices } from "@playwright/test";
 import dotenv from "dotenv";
 
-// The tests skip without ABLY_API_KEY, and locally it lives in the app's .env,
-// which only Next reads by itself.
+// iicebreaker's tests skip without ABLY_API_KEY, and locally it lives in the
+// app's .env, which only Next reads by itself.
 dotenv.config({
   path: fileURLToPath(new URL(".env", import.meta.url)),
   quiet: true,
@@ -23,10 +23,15 @@ export default defineConfig({
   },
   projects: [{ name: "chromium", use: devices["Desktop Chrome"] }],
   webServer: {
-    command: process.env.CI ? "pnpm start --port 3000" : "pnpm dev",
+    // The production build, which CI makes in a step of its own. In
+    // development, React adds what server components read to every page and
+    // reply, piicasso's phrase included, so its test would fail there.
+    command: process.env.CI
+      ? "pnpm start --port 3000"
+      : "pnpm build && pnpm start --port 3000",
     // Better Auth's health check. A page would make a guest each time it's
     // checked.
     url: `${APP_URL}/api/auth/ok`,
-    reuseExistingServer: !process.env.CI,
+    timeout: 300_000,
   },
 });

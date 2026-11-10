@@ -12,9 +12,9 @@ import {
   roomRefusal,
 } from "@/features/iicebreaker/lib/room-refusal";
 import { revealMoveSchema } from "@/features/iicebreaker/schemas/reveal-move";
-import { failureReply, roomReply } from "@/features/iicebreaker/server/replies";
+import { roomReply } from "@/features/iicebreaker/server/replies";
 import { guardAction } from "@/features/players/server/current-player";
-import { invalidFields } from "@/lib/action-response";
+import { failureReply, invalidFields } from "@/lib/action-response";
 
 /**
  * @typedef {import("@workspace/database").Prisma.TransactionClient} TransactionClient

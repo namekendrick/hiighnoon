@@ -22,6 +22,7 @@ model User {
   iicebreakerHostedRooms       IicebreakerRoom[]  @relation("IicebreakerRoomHost")
   iicebreakerRevealAuthorRooms IicebreakerRoom[]  @relation("IicebreakerRoomRevealAuthor")
   iicebreakerPlaces            IicebreakerPlace[]
+  piicassoProgress             PiicassoProgress[]
   createdAt                    DateTime           @default(now())
   updatedAt                    DateTime           @updatedAt
 
@@ -152,4 +153,29 @@ model IicebreakerAnswer {
   updatedAt DateTime         @updatedAt
 
   @@id([roomId, playerId])
+}
+
+model PiicassoPuzzle {
+  id        String             @id @default(cuid())
+  date      String             @unique
+  phrase    String
+  paintings Json
+  progress  PiicassoProgress[]
+  createdAt DateTime           @default(now())
+  updatedAt DateTime           @updatedAt
+}
+
+model PiicassoProgress {
+  puzzleId     String
+  puzzle       PiicassoPuzzle @relation(fields: [puzzleId], references: [id], onDelete: Restrict)
+  playerId     String
+  player       User           @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  guesses      String[]       @default([])
+  strikes      Int            @default(0)
+  isSolved     Boolean?
+  endedAt      DateTime?
+  firstGuessAt DateTime       @default(now())
+
+  @@id([puzzleId, playerId])
+  @@index([playerId])
 }

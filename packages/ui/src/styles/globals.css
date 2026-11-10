@@ -179,6 +179,12 @@
   --piicasso-swirl-gold: #d9c25a;
   --piicasso-tile: #ffffff;
   --piicasso-tile-blank: rgb(255 255 255 / 0.55);
+  /* The letters a player missed, shown once the puzzle ends. Tiles are white
+     in both themes, where it reads at 5.3:1. */
+  --piicasso-missed: #cc1f63;
+
+  /* piicasso's backdrop washes its colours under a frost of ground. */
+  --piicasso-frost: color-mix(in oklab, var(--ground) 50%, transparent);
 
   /* The placeholder preview's colours, the same in both themes. */
   --toy: #ffffff;
@@ -304,8 +310,9 @@
   --danger: var(--pop);
   --info: #6eaefb;
 
-  /* A thicker frost dims iicebreaker's blobs in dark. */
+  /* Thicker frosts dim iicebreaker's blobs and piicasso's washes in dark. */
   --iicebreaker-frost: color-mix(in oklab, var(--ground) 75%, transparent);
+  --piicasso-frost: color-mix(in oklab, var(--ground) 75%, transparent);
 
   /* On the dark surface iicebreaker's colours read at 6.9:1 or more as they
      are, but its start colour only at 3.8:1, so ink lifts it to 5.2:1. */
@@ -436,6 +443,8 @@
   --color-piicasso-fields-lower: var(--piicasso-fields-lower);
   --color-piicasso-tile: var(--piicasso-tile);
   --color-piicasso-tile-blank: var(--piicasso-tile-blank);
+  --color-piicasso-missed: var(--piicasso-missed);
+  --color-piicasso-frost: var(--piicasso-frost);
   --color-toy: var(--toy);
   --color-toy-shade: var(--toy-shade);
   --color-sticker: var(--sticker);
@@ -559,6 +568,9 @@
   --blur-glass: 12px;
 
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  /* Barely overshoots, for motion where the spring's overshoot reads as a
+     bounce. */
+  --ease-spring-gentle: cubic-bezier(0.34, 1.25, 0.64, 1);
   --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
   --transition-duration-hop: 520ms;
   --transition-delay-hop: 90ms;
@@ -590,9 +602,12 @@
   --animate-bob: bob 3.6s ease-in-out var(--bob-delay, 0s) infinite;
   --animate-wiggle: wiggle 1.8s var(--ease-spring) infinite;
   --animate-turn: spin 30s linear infinite;
-  /* A canvas may set --bounce-delay, so the canvases bounce in turn. */
+  /* A canvas may set --bounce-delay, so the canvases bounce in turn, over and
+     over or once. */
   --animate-canvas-bounce: wiggle 2.4s var(--ease-spring)
     var(--bounce-delay, 0s) infinite;
+  --animate-canvas-bounce-once: wiggle 2.4s var(--ease-spring)
+    var(--bounce-delay, 0s);
   /* A hidden letter's tile flips over as its letter fades in, and blanks again
      as it fades out. A tile may set --flip-delay, so the tiles take turns. */
   --letter-loop: 5.6s;
@@ -600,6 +615,14 @@
     var(--flip-delay, 0s) infinite both;
   --animate-letter-show: letter-show var(--letter-loop) var(--ease-spring)
     var(--flip-delay, 0s) infinite both;
+  /* A tile may also flip over once, in the 6% of the loop a looping tile
+     turns in. Until its turn it shows its blank face, and after it, its own
+     style, which reduced motion shows at once. */
+  --letter-turn: calc(var(--letter-loop) * 0.06);
+  --animate-letter-flip-once: letter-flip-once var(--letter-turn)
+    var(--ease-spring) var(--flip-delay, 0s) backwards;
+  --animate-letter-show-once: letter-show-once var(--letter-turn)
+    var(--ease-spring) var(--flip-delay, 0s) backwards;
   /* Each blob sets its --float-duration, and may set --float-delay and
      --float-direction, so the blobs drift and turn out of step. */
   --animate-float: float var(--float-duration) ease-in-out
@@ -728,6 +751,29 @@
     }
   }
 
+  @keyframes letter-flip-once {
+    from {
+      transform: rotateX(0);
+      background-color: var(--piicasso-tile-blank);
+    }
+    to {
+      transform: rotateX(360deg);
+      background-color: var(--piicasso-tile);
+    }
+  }
+
+  /* The letter fades in over the last two thirds of its tile's turn, as a
+     looping letter does. */
+  @keyframes letter-show-once {
+    0%,
+    33.33% {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
   @keyframes float {
     0%,
     100% {
@@ -828,6 +874,13 @@
   @apply display-face;
   font-size: clamp(46px, 6.6vw, 104px);
   line-height: 0.92;
+}
+
+@utility piicasso-face {
+  @apply font-piicasso font-extrabold italic;
+  font-variation-settings:
+    "SOFT" 100,
+    "WONK" 1;
 }
 
 @utility bg-game {

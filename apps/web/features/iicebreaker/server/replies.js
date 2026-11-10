@@ -23,16 +23,3 @@ export async function roomReply(message, code, viewerId) {
     data: { room: roomForViewer(room, viewerId, new Date()) },
   };
 }
-
-/**
- * The reply to an action that failed, once the failure is reported.
- *
- * @param {string} description What failed, such as "Joining a room failed".
- * @param {{ room_id?: string, player_id: string | null }} context
- * @param {unknown} error
- * @returns {{ status: 500, message: string }}
- */
-export function failureReply(description, context, error) {
-  console.error(description, { ...context, error_message: error?.message });
-  return { status: 500, message: "Something went wrong." };
-}

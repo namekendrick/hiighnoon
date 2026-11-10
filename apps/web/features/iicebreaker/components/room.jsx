@@ -5,6 +5,7 @@ import { useEffect, useRef } from "react";
 
 import { Button, buttonVariants } from "@workspace/ui/components/button";
 import { Card } from "@workspace/ui/components/card";
+import { useAnnouncements } from "@workspace/ui/hooks/use-announcements";
 import { useCurrentMinute } from "@workspace/ui/hooks/use-current-minute";
 
 import { useJoinRoom } from "@/features/iicebreaker/api/use-join-room";
@@ -24,7 +25,6 @@ import { RevealPanel } from "@/features/iicebreaker/components/reveal-panel";
 import { RoomDay } from "@/features/iicebreaker/components/room-day";
 import { StartRoomButton } from "@/features/iicebreaker/components/start-room-button";
 import { TopBar } from "@/features/iicebreaker/components/top-bar";
-import { useAnnouncements } from "@/features/iicebreaker/components/use-announcements";
 import { useOpenAnswer } from "@/features/iicebreaker/components/use-open-answer";
 import { useRevealView } from "@/features/iicebreaker/components/use-reveal-view";
 import { takeOverNotice } from "@/features/iicebreaker/lib/room-announcements";

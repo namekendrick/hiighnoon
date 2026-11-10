@@ -11,9 +11,10 @@
  */
 
 export { CONTENT_TYPES } from "./content-types.js";
-export { describeDates } from "./dates.js";
+export { daysBetween, describeDates } from "./dates.js";
 export { entryDateFor } from "./entry-date.js";
 export { planLoad } from "./load-plan.js";
+export { PHRASE_MARKS } from "./piicasso.js";
 export {
   RUNWAY_FAILURE_DAYS,
   RUNWAY_WARNING_DAYS,

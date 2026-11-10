@@ -46,6 +46,37 @@ function dateOfFile(name, launchDate) {
 }
 
 /**
+ * What's wrong, in words, for an issue at `path` within `value`. An issue
+ * inside an item of a list names the item, counting from 1, as in "painting 2:
+ * Missing the artist field".
+ *
+ * @param {import("zod").core.$ZodIssue} issue
+ * @param {PropertyKey[]} path What's left of the issue's path below `value`.
+ * @param {any} value The entry as read, or an item within it.
+ * @param {Record<string, string>} itemNames
+ * @returns {string[]}
+ */
+function describeIssue(issue, path, value, itemNames) {
+  const [field, index, ...rest] = path;
+  if (typeof index === "number") {
+    const list = String(field);
+    const item = `${itemNames[list] ?? list} ${index + 1}`;
+    return describeIssue(issue, rest, value[list][index], itemNames).map(
+      (message) => `${item}: ${message}`,
+    );
+  }
+
+  if (path.length === 0) {
+    return issue.code === "unrecognized_keys"
+      ? issue.keys.map((key) => `Unknown field: ${key}`)
+      : [issue.message];
+  }
+  if (!Object.hasOwn(value, field))
+    return [`Missing the ${String(field)} field`];
+  return [`${path.join(".")}: ${issue.message}`];
+}
+
+/**
  * @param {import("./content-types.js").ContentType} contentType
  * @param {string} contents
  * @returns {{ fields: Record<string, unknown> } | { problems: string[] }}
@@ -64,14 +95,9 @@ function fieldsOfEntry(contentType, contents) {
   const parsed = contentType.fields.safeParse(value);
   if (parsed.success) return { fields: parsed.data };
   return {
-    problems: parsed.error.issues.flatMap((issue) => {
-      if (issue.code === "unrecognized_keys") {
-        return issue.keys.map((key) => `Unknown field: ${key}`);
-      }
-      const field = String(issue.path[0]);
-      if (!Object.hasOwn(value, field)) return [`Missing the ${field} field`];
-      return [`${issue.path.join(".")}: ${issue.message}`];
-    }),
+    problems: parsed.error.issues.flatMap((issue) =>
+      describeIssue(issue, issue.path, value, contentType.itemNames ?? {}),
+    ),
   };
 }
 

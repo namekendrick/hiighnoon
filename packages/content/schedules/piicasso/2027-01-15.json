@@ -1,0 +1,20 @@
+{
+  "phrase": "Rock-a-bye baby",
+  "paintings": [
+    {
+      "imageUrl": "/piicasso/samples/dots.webp",
+      "artist": "Georges Seurat",
+      "style": "Pointillism"
+    },
+    {
+      "imageUrl": "/piicasso/samples/waves.webp",
+      "artist": "Katsushika Hokusai",
+      "style": "Ukiyo-e"
+    },
+    {
+      "imageUrl": "/piicasso/samples/shapes.webp",
+      "artist": "Wassily Kandinsky",
+      "style": "Abstract art"
+    }
+  ]
+}

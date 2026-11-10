@@ -1,6 +1,7 @@
 import "server-only";
 
 import { iicebreakerStep } from "@/features/iicebreaker/server/merge-step";
+import { piicassoStep } from "@/features/piicasso/server/merge-step";
 import { mergedDisplayName } from "@/features/players/lib/merged-display-name";
 
 /**
@@ -36,4 +37,4 @@ const displayNameStep = {
  *
  * @type {MergeStep[]}
  */
-export const MERGE_STEPS = [displayNameStep, iicebreakerStep];
+export const MERGE_STEPS = [displayNameStep, iicebreakerStep, piicassoStep];

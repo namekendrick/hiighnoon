@@ -1,0 +1,20 @@
+{
+  "phrase": "Thunderstorm in a teacup",
+  "paintings": [
+    {
+      "imageUrl": "/piicasso/samples/waves.webp",
+      "artist": "Katsushika Hokusai",
+      "style": "Ukiyo-e"
+    },
+    {
+      "imageUrl": "/piicasso/samples/shapes.webp",
+      "artist": "Wassily Kandinsky",
+      "style": "Abstract art"
+    },
+    {
+      "imageUrl": "/piicasso/samples/drips.webp",
+      "artist": "Jackson Pollock",
+      "style": "Abstract expressionism"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "phrase": "Salt & pepper",
+  "paintings": [
+    {
+      "imageUrl": "/piicasso/samples/swirl.webp",
+      "artist": "Vincent van Gogh",
+      "style": "Post-Impressionism"
+    },
+    {
+      "imageUrl": "/piicasso/samples/dots.webp",
+      "artist": "Georges Seurat",
+      "style": "Pointillism"
+    },
+    {
+      "imageUrl": "/piicasso/samples/waves.webp",
+      "artist": "Katsushika Hokusai",
+      "style": "Ukiyo-e"
+    }
+  ]
+}

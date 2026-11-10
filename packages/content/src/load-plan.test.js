@@ -64,6 +64,68 @@ const ROW_BEFORE_LAUNCH = {
   text: "Who's your hero?",
 };
 
+const PUZZLES = [
+  {
+    date: "2027-01-04",
+    fields: {
+      phrase: "Break the ice",
+      paintings: [
+        { imageUrl: "/1.png", artist: "Katsushika Hokusai", style: "Ukiyo-e" },
+        { imageUrl: "/2.png", artist: "Claude Monet", style: "Impressionism" },
+      ],
+    },
+  },
+  {
+    date: "2027-01-05",
+    fields: {
+      phrase: "Time flies",
+      paintings: [
+        { imageUrl: "/3.png", artist: "Salvador Dalí", style: "Surrealism" },
+        { imageUrl: "/4.png", artist: "Piet Mondrian", style: "De Stijl" },
+      ],
+    },
+  },
+  {
+    date: "2027-01-06",
+    fields: {
+      phrase: "Night owl",
+      paintings: [
+        { imageUrl: "/5.png", artist: "Edward Hopper", style: "Realism" },
+        { imageUrl: "/6.png", artist: "Georges Seurat", style: "Pointillism" },
+      ],
+    },
+  },
+];
+
+/**
+ * Rows as the loader reads them back from Postgres, which stores the paintings
+ * as jsonb: copies, with each painting's keys in jsonb's order, shortest first.
+ *
+ * @param {ReturnType<typeof rowsOf>} rows
+ */
+function asStored(rows) {
+  return rows.map((row) => ({
+    ...row,
+    paintings: row.paintings.map(({ imageUrl, artist, style }) => ({
+      style,
+      artist,
+      imageUrl,
+    })),
+  }));
+}
+
+const PUZZLE_ROWS_WITH_JAN_6_CHANGED = asStored(rowsOf(PUZZLES)).map((row) =>
+  row.date === "2027-01-06"
+    ? {
+        ...row,
+        paintings: [
+          row.paintings[0],
+          { ...row.paintings[1], style: "Impressionism" },
+        ],
+      }
+    : row,
+);
+
 describe("the load plan", () => {
   it.each(EITHER_SIDE_OF_JAN_6)(
     "creates every entry in an empty table, started dates included, %s",
@@ -180,4 +242,80 @@ describe("the load plan", () => {
       });
     },
   );
+
+  describe("for a field that holds a list of objects", () => {
+    it.each(EITHER_SIDE_OF_JAN_6)(
+      "plans nothing for rows that match their entries, whatever the order of an object's keys, %s",
+      (_, moment) => {
+        expect(
+          planLoad(PUZZLES, asStored(rowsOf(PUZZLES)), {
+            launchDate: LAUNCH,
+            moment,
+          }),
+        ).toEqual(NOTHING);
+      },
+    );
+
+    describe("for an entry with a changed item", () => {
+      it("updates its row in place while its date hasn't begun anywhere", () => {
+        expect(
+          planLoad(PUZZLES, PUZZLE_ROWS_WITH_JAN_6_CHANGED, {
+            launchDate: LAUNCH,
+            moment: BEFORE_JAN_6,
+          }),
+        ).toEqual({
+          ...NOTHING,
+          update: [
+            {
+              id: "row-2027-01-06",
+              date: "2027-01-06",
+              fields: {
+                phrase: "Night owl",
+                paintings: [
+                  {
+                    imageUrl: "/5.png",
+                    artist: "Edward Hopper",
+                    style: "Realism",
+                  },
+                  {
+                    imageUrl: "/6.png",
+                    artist: "Georges Seurat",
+                    style: "Pointillism",
+                  },
+                ],
+              },
+            },
+          ],
+        });
+      });
+
+      it("keeps its row as it is once its date has begun, and reports it", () => {
+        expect(
+          planLoad(PUZZLES, PUZZLE_ROWS_WITH_JAN_6_CHANGED, {
+            launchDate: LAUNCH,
+            moment: JAN_6_BEGINS,
+          }),
+        ).toEqual({
+          ...NOTHING,
+          keep: [{ date: "2027-01-06", file: "changed" }],
+        });
+      });
+    });
+
+    it.each(EITHER_SIDE_OF_JAN_6)(
+      "plans no more changes once applied to the rows as Postgres stores them, %s",
+      (_, moment) => {
+        const rows = PUZZLE_ROWS_WITH_JAN_6_CHANGED.filter(
+          (row) => row.date !== "2027-01-05",
+        );
+        const options = { launchDate: LAUNCH, moment };
+
+        const plan = planLoad(PUZZLES, rows, options);
+
+        expect(
+          planLoad(PUZZLES, asStored(applied(rows, plan)), options),
+        ).toEqual({ ...NOTHING, keep: plan.keep });
+      },
+    );
+  });
 });

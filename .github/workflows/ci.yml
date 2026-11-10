@@ -107,7 +107,7 @@ jobs:
       # The tests serve the build themselves, and the server reads
       # better-auth's values when it starts. ABLY_TEST_API_KEY is the key of an
       # Ably app kept for CI, never production's. Without it, as on a pull
-      # request from a fork, the tests skip.
+      # request from a fork, iicebreaker's tests skip while piicasso's runs.
       - name: Browser tests
         id: browser-tests
         run: pnpm test:e2e

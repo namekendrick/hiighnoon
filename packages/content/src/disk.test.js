@@ -10,12 +10,15 @@ describe("the schedules on disk", () => {
     expect(problems).toEqual([]);
   });
 
-  it("start iicebreaker's questions on the launch date", async () => {
-    const { schedules } = await readSchedulesFromDisk();
-    const iicebreaker = schedules.find(
-      ({ contentType }) => contentType.slug === "iicebreaker",
-    );
+  it.each(["iicebreaker", "piicasso"])(
+    "start %s's schedule on the launch date",
+    async (slug) => {
+      const { schedules } = await readSchedulesFromDisk();
+      const schedule = schedules.find(
+        ({ contentType }) => contentType.slug === slug,
+      );
 
-    expect(iicebreaker?.entries[0]?.date).toBe(LAUNCH_DATE);
-  });
+      expect(schedule?.entries[0]?.date).toBe(LAUNCH_DATE);
+    },
+  );
 });

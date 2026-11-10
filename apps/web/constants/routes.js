@@ -1,5 +1,6 @@
 import { GAMES } from "@/features/games/lib/registry";
 import { IICEBREAKER } from "@/features/iicebreaker/lib/game";
+import { PIICASSO } from "@/features/piicasso/lib/game";
 
 export const LANDING = "/";
 export const DEFAULT_LOGIN_REDIRECT = LANDING;
@@ -14,3 +15,4 @@ export const apiAuthPrefix = "/api/auth";
 export const settingsRoute = (section) => `/settings/${section}`;
 export const iicebreakerRoute = IICEBREAKER.path;
 export const iicebreakerRoomRoute = (code) => `${iicebreakerRoute}/${code}`;
+export const piicassoRoute = PIICASSO.path;

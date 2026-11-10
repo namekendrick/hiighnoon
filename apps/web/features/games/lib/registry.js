@@ -32,7 +32,7 @@ export const GAMES = [
     kind: "Daily puzzle",
     tagline: "Three paintings hide one phrase. Uncover it letter by letter.",
     featured: true,
-    live: false,
+    live: true,
   },
   {
     slug: "hiither",

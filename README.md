@@ -13,7 +13,7 @@ hiighnoon is a hub of daily games, built as a pnpm + Turborepo workspace: a Next
 | Email         | [Resend](https://resend.com), with a webhook that suppresses bounced and complained addresses                                                             |
 | Live updates  | [Ably](https://ably.com) behind `@workspace/realtime`: the server publishes an event after each write, and browsers follow with tokens it issues          |
 | Data fetching | [TanStack Query](https://tanstack.com/query) with a request-scoped client for server components                                                           |
-| Tests         | [Vitest](https://vitest.dev) for the pure modules, and [Playwright](https://playwright.dev) driving two players through the real pages in Chromium        |
+| Tests         | [Vitest](https://vitest.dev) for the pure modules, and [Playwright](https://playwright.dev) driving guests through the real pages in Chromium             |
 | Delivery      | GitHub Actions: CI, a Vercel preview per pull request on its own Neon branch, production deploys from `main`                                              |
 
 ## Layout
@@ -71,13 +71,15 @@ The same steps, for when you want to run them yourself:
 
 ### Browser tests
 
-`pnpm test:e2e` runs the Playwright tests in `apps/web/e2e/`: two players, each a guest in a browser of their own, play through the real pages in Chromium. Install the browser once:
+`pnpm test:e2e` runs the Playwright tests in `apps/web/e2e/`: players, each a guest in a browser of their own, play through the real pages in Chromium. Install the browser once:
 
 ```bash
 pnpm --filter web exec playwright install chromium
 ```
 
-The tests reuse a dev server already on port 3000, or start one; with `CI` set, they start the production build instead, so `pnpm build` comes first. They need live updates, so they skip without `ABLY_API_KEY`. Each test makes two guests, and the app makes at most 30 guests an hour for each IP, so a machine that runs the tests many times in an hour can reach the limit; `pnpm db:reset` clears it.
+The tests run against the production build, as players get it: they build the app and start it on port 3000, so stop `pnpm dev` first. With `CI` set, they start the build that CI has already made. A dev server won't do, because in development React adds what server components read to every page and reply, and piicasso's test would find the phrase there.
+
+iicebreaker's tests need live updates, so they skip without `ABLY_API_KEY`, while piicasso's runs anyway. Each iicebreaker test makes two guests and piicasso's makes one, and the app makes at most 30 guests an hour for each IP, so a machine that runs the tests many times in an hour can reach the limit; `pnpm db:reset` clears it.
 
 ## Make it yours
 
@@ -146,4 +148,4 @@ The Vercel project has Git deployments disabled (`apps/web/vercel.json`); GitHub
 | `cleanup-preview.yml`   | PR closed                   | Delete the PR's Neon branch                                                                                                                                                                                                                           |
 | `deploy-production.yml` | Push to `main`              | Migrate production and load its content over `DIRECT_URL`, then `vercel deploy --prod`                                                                                                                                                                |
 
-Repository secrets: `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`, `NEON_API_KEY`, `NEON_PROJECT_ID`, `PG_USERNAME`, `PG_DATABASE`, `DIRECT_URL`, and `ABLY_TEST_API_KEY`, the key of an Ably app kept for CI's browser tests so that they never touch production's; without it, as on pull requests from forks, they skip. Runtime variables live on the Vercel project; `vercel pull` fetches them during the workflow. `ABLY_API_KEY` goes there for Preview and Production, with production on an Ably app of its own.
+Repository secrets: `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`, `NEON_API_KEY`, `NEON_PROJECT_ID`, `PG_USERNAME`, `PG_DATABASE`, `DIRECT_URL`, and `ABLY_TEST_API_KEY`, the key of an Ably app kept for CI's browser tests so that they never touch production's; without it, as on pull requests from forks, iicebreaker's skip while piicasso's runs. Runtime variables live on the Vercel project; `vercel pull` fetches them during the workflow. `ABLY_API_KEY` goes there for Preview and Production, with production on an Ably app of its own.

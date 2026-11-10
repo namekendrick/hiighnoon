@@ -1,0 +1,20 @@
+{
+  "phrase": "Moonlight",
+  "paintings": [
+    {
+      "imageUrl": "/piicasso/samples/fields.webp",
+      "artist": "Mark Rothko",
+      "style": "Colour field"
+    },
+    {
+      "imageUrl": "/piicasso/samples/swirl.webp",
+      "artist": "Vincent van Gogh",
+      "style": "Post-Impressionism"
+    },
+    {
+      "imageUrl": "/piicasso/samples/dots.webp",
+      "artist": "Georges Seurat",
+      "style": "Pointillism"
+    }
+  ]
+}

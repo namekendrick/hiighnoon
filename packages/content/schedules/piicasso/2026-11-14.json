@@ -1,0 +1,20 @@
+{
+  "phrase": "Mind the gap.",
+  "paintings": [
+    {
+      "imageUrl": "/piicasso/samples/fields.webp",
+      "artist": "Mark Rothko",
+      "style": "Colour field"
+    },
+    {
+      "imageUrl": "/piicasso/samples/dots.webp",
+      "artist": "Georges Seurat",
+      "style": "Pointillism"
+    },
+    {
+      "imageUrl": "/piicasso/samples/drips.webp",
+      "artist": "Jackson Pollock",
+      "style": "Abstract expressionism"
+    }
+  ]
+}
