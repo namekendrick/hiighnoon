@@ -19,6 +19,7 @@
     "format": "prettier --write \"**/*.{js,jsx,md}\"",
     "generate": "turbo run generate",
     "lint": "turbo run lint",
+    "piicasso:generate": "pnpm --filter @workspace/piicasso-generator run piicasso:generate",
     "test": "turbo run test",
     "test:e2e": "turbo run test:e2e"
   },

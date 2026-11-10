@@ -28,6 +28,7 @@ packages/
   database/            Prisma schema, migrations, client, read-only queries
   email/               Resend client and the transactional emails
   eslint-config/       Shared ESLint flat configs and the guardrails: data access, Ably, colors, product name
+  piicasso-generator/  The command that makes piicasso's puzzles, the only code that calls OpenAI and Vercel Blob
   react-query/         QueryClient setup for the browser and for server components
   realtime/            Ably behind a small interface: publishing and tokens on the server, a browser hook
   ui/                  Design tokens, components, brand mark, and wordmark
@@ -90,7 +91,7 @@ iicebreaker's tests need live updates, so they skip without `ABLY_API_KEY`, whil
 
 ## Environment variables
 
-`apps/web/.env` is read by Next.js, the seed and the content loader, `packages/database/.env` by the Prisma CLI. Turborepo passes each variable through by name in `turbo.json`, so declare a new variable there first; ESLint flags undeclared ones.
+`apps/web/.env` is read by Next.js, the seed, the content loader and the puzzle generator, `packages/database/.env` by the Prisma CLI. Turborepo passes each variable through by name in `turbo.json`, so declare a new variable there first; ESLint flags undeclared ones.
 
 | Variable                               | Used by                                                                                |
 | -------------------------------------- | -------------------------------------------------------------------------------------- |
@@ -102,6 +103,8 @@ iicebreaker's tests need live updates, so they skip without `ABLY_API_KEY`, whil
 | `RESEND_WEBHOOK_SECRET`                | Verifies `POST /api/webhooks/resend`                                                   |
 | `SEED_USER_EMAIL`                      | `pnpm db:seed`, which does nothing while it is unset                                   |
 | `ABLY_API_KEY`                         | Live updates, server-only. Rooms work without it and update live once it is set        |
+| `OPENAI_API_KEY`                       | The puzzle generator's language model and painter, on the author's machine only        |
+| `BLOB_READ_WRITE_TOKEN`                | The puzzle generator's Vercel Blob store, on the author's machine only                 |
 
 ## Scripts
 
@@ -117,6 +120,7 @@ Run from the repo root; Turborepo fans the package-level ones out to the package
 | `pnpm test:e2e`          | Playwright's browser tests in Chromium                                       |
 | `pnpm content:check`     | Check every content schedule and report each game's runway, with no database |
 | `pnpm content:load`      | Load every content schedule into the database; a second run changes nothing  |
+| `pnpm piicasso:generate` | Make a piicasso puzzle from each phrase, on the author's machine; see below  |
 | `pnpm format`            | Prettier with Tailwind class sorting                                         |
 | `pnpm generate`          | Regenerate the Prisma client                                                 |
 | `pnpm db:up`             | Start the compose Postgres and wait until it is healthy                      |
@@ -128,6 +132,49 @@ Run from the repo root; Turborepo fans the package-level ones out to the package
 | `pnpm db:reset`          | Wipe the local database, push the schema, seed, load content                 |
 
 `packages/database/README.md` covers the Neon branch layout and the migration workflow in depth.
+
+## Making piicasso's puzzles
+
+piicasso's puzzles are made on the author's machine, from phrases the author gives or the language model suggests, by `pnpm piicasso:generate`. It needs `OPENAI_API_KEY` and `BLOB_READ_WRITE_TOKEN` in `apps/web/.env`, and every puzzle it makes costs money.
+
+```bash
+pnpm piicasso:generate "Time flies" "Break the ice"
+pnpm piicasso:generate --file phrases.txt   # one phrase per line
+pnpm piicasso:generate --count 7            # seven phrases the language model suggests
+```
+
+With `--count`, GPT-6.1 Sol suggests the phrases: familiar English idioms, sayings, proverbs and everyday expressions that a painting can show, two to five words long, fit for a workplace, and none already scheduled. Each suggestion is checked like a phrase of the author's, and one that's refused is replaced by asking again, up to three requests in all. If the suggestions still fall short, nothing is made.
+
+Each phrase becomes one puzzle, in the order given, on the dates after the schedule's last. GPT-6.1 Sol writes an image prompt for each of the puzzle's three paintings, each in a different artist's style and taking the phrase literally, loosely or as a metaphor, and GPT Image 2.6 Sunburst paints them. The paintings go to the Blob store under random names, and the puzzle becomes its date's file in `packages/content/schedules/piicasso/`. `--language-model`, `--image-model` and `--image-quality` trade cost for quality, and `--help` lists the defaults.
+
+GPT-6.1 Sol checks every painting for writing, such as letters, numbers or a signature, before any is uploaded. A painting with writing is made again from the same image prompt, up to three tries in all, and writing on the third fails the puzzle.
+
+Nothing is made while a key is missing, piicasso's schedule has problems, or a phrase breaks the rules for a playable phrase, is already scheduled or is given twice, ignoring case and punctuation. A puzzle that fails leaves no file, and its paintings are deleted. The run stops there, keeping the puzzles before it, and running it again carries on from the next free date.
+
+A run that makes a puzzle ends by writing a review page, which its summary links to. It shows each puzzle's date and phrase, and each painting, loaded from Blob, with its artist, style, take and image prompt. Each run's page is a file of its own in `packages/piicasso-generator/reviews/`, which git ignores, and stays until you delete it. Keep the pages: they're the only record of each painting's take and image prompt.
+
+### Re-making a puzzle
+
+A puzzle that disappoints can be re-made, whole or one painting at a time, until its date starts anywhere:
+
+```bash
+pnpm piicasso:generate --remake 2027-02-01                  # keeps its phrase
+pnpm piicasso:generate --remake 2027-02-01 "Break the ice"  # gives it a new one
+pnpm piicasso:generate --remake 2027-02-01 --painting 2 --take metaphor
+```
+
+A whole re-make gives the puzzle three new paintings, in artists' styles it didn't use, with new takes. A new phrase is checked like any of yours, and the phrase it replaces doesn't count as a repeat. Re-making one painting keeps the phrase and the other two paintings, and makes it in an artist's style that none of the three used, with the take you name: `literal`, `loose` or `metaphor`. The schedule doesn't keep takes, so find the painting's on the review page of the run that made it.
+
+The puzzle's file is rewritten in place once the new puzzle passes the content check's rules, and the re-make ends with a review page like any run. The old paintings stay on Blob, because a deploy may already show them. A re-make that fails leaves the file as it was and deletes the paintings it uploaded. A date that has started anywhere, or has no puzzle, is refused before anything is made.
+
+After a run:
+
+1. Review it on its page.
+2. Re-make what disappoints.
+3. Run `pnpm content:check`.
+4. Open a pull request with the schedule's changes.
+
+Run the generator whenever the content check warns that piicasso's runway is short.
 
 ## Conventions
 

@@ -11,10 +11,22 @@
  */
 
 export { CONTENT_TYPES } from "./content-types.js";
-export { daysBetween, describeDates } from "./dates.js";
+export {
+  addDays,
+  daysBetween,
+  describeDates,
+  isCalendarDate,
+  latestStartedDate,
+} from "./dates.js";
 export { entryDateFor } from "./entry-date.js";
 export { planLoad } from "./load-plan.js";
-export { PHRASE_MARKS } from "./piicasso.js";
+export {
+  MAX_PHRASE_LENGTH,
+  MAX_WORD_LENGTH,
+  PHRASE_MARKS,
+  phraseProblems,
+  phraseWordsInPath,
+} from "./piicasso.js";
 export {
   RUNWAY_FAILURE_DAYS,
   RUNWAY_WARNING_DAYS,

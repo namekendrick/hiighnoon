@@ -2,8 +2,8 @@ import * as z from "zod";
 
 import { LINE_BREAK, lineOfText } from "./line-of-text.js";
 
-const MAX_PHRASE_LENGTH = 40;
-const MAX_WORD_LENGTH = 12;
+export const MAX_PHRASE_LENGTH = 40;
+export const MAX_WORD_LENGTH = 12;
 const PAINTINGS_PER_PUZZLE = 3;
 const MAX_ARTIST_OR_STYLE_LENGTH = 60;
 const MIN_REVEALING_WORD_LENGTH = 4;
@@ -59,6 +59,16 @@ const phrase = lineOfText("phrase", MAX_PHRASE_LENGTH)
       }
     }
   });
+
+/**
+ * @param {string} text
+ * @returns {string[]} Why the content check refuses the phrase, in its words,
+ *   or nothing for a playable phrase.
+ */
+export function phraseProblems(text) {
+  const { error } = phrase.safeParse(text);
+  return error ? error.issues.map(({ message }) => message) : [];
+}
 
 const BLOB_PUBLIC_HOST = /^[^.]+\.public\.blob\.vercel-storage\.com$/;
 const SITE_ROOT = "https://site.invalid";
@@ -125,22 +135,35 @@ function revealingWords(text) {
 }
 
 /**
- * @param {URL} url
- * @returns {string[]} The letters of each segment of its decoded path, split
+ * @param {string} path
+ * @returns {string[]} The letters of each segment of the decoded path, split
  *   at `/` and `.`, in lowercase, so a word split by dashes, underscores or
  *   escapes still shows, but none runs on from one segment into the next.
  */
-function lettersOfSegments(url) {
-  let path;
+function lettersOfSegments(path) {
+  let decoded;
   try {
-    path = decodeURIComponent(url.pathname);
+    decoded = decodeURIComponent(path);
   } catch {
-    path = url.pathname;
+    decoded = path;
   }
-  return path
+  return decoded
     .toLowerCase()
     .split(/[/.]/)
     .map((segment) => segment.replace(/[^a-z]/g, ""));
+}
+
+/**
+ * @param {string} text A phrase.
+ * @param {string} path An image URL's path.
+ * @returns {string[]} The phrase's words that the path holds, any of which
+ *   makes the content check refuse the image URL.
+ */
+export function phraseWordsInPath(text, path) {
+  const segments = lettersOfSegments(path);
+  return revealingWords(text).filter((word) =>
+    segments.some((letters) => letters.includes(word)),
+  );
 }
 
 const painting = z.strictObject({
@@ -174,13 +197,11 @@ export const piicasso = {
     // whatever paintings there are and leaves a refused image URL to its own
     // problem.
     .superRefine((puzzle, ctx) => {
-      const words = revealingWords(puzzle.phrase);
       puzzle.paintings.forEach(({ imageUrl }, index) => {
         const located = locateImage(imageUrl);
         if ("problem" in located) return;
-        const segments = lettersOfSegments(located.url);
-        for (const word of words) {
-          if (!segments.some((letters) => letters.includes(word))) continue;
+        const path = located.url.pathname;
+        for (const word of phraseWordsInPath(puzzle.phrase, path)) {
           ctx.addIssue({
             code: "custom",
             path: ["paintings", index, "imageUrl"],

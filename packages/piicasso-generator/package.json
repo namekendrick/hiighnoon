@@ -1,0 +1,22 @@
+{
+  "name": "@workspace/piicasso-generator",
+  "version": "0.0.1",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "lint": "eslint . --max-warnings 0",
+    "test": "vitest run",
+    "piicasso:generate": "node src/command.js"
+  },
+  "dependencies": {
+    "@vercel/blob": "^2.9.0",
+    "@workspace/config": "workspace:*",
+    "@workspace/content": "workspace:*",
+    "openai": "^6.49.0",
+    "zod": "^4.3.6"
+  },
+  "devDependencies": {
+    "@workspace/eslint-config": "workspace:*",
+    "vitest": "^3.2.0"
+  }
+}

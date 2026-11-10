@@ -1,6 +1,25 @@
 import { describe, expect, it } from "vitest";
 
-import { describeDates } from "./index.js";
+import { addDays, describeDates, latestStartedDate } from "./index.js";
+
+describe("adding days", () => {
+  it("moves a date on, across the end of a year", () => {
+    expect(addDays("2026-12-30", 3)).toBe("2027-01-02");
+  });
+
+  it("moves a date back for a negative number", () => {
+    expect(addDays("2028-03-01", -1)).toBe("2028-02-29");
+  });
+});
+
+describe("the latest started date", () => {
+  it.each([
+    ["2027-01-02T09:59:59.999Z", "2027-01-02"],
+    ["2027-01-02T10:00:00.000Z", "2027-01-03"],
+  ])("at %s is today's date in UTC+14, %s", (moment, date) => {
+    expect(latestStartedDate(new Date(moment))).toBe(date);
+  });
+});
 
 describe("naming dates", () => {
   it("names a lone date by itself", () => {
