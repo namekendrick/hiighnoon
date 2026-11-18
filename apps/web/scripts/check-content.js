@@ -1,8 +1,4 @@
-import {
-  RUNWAY_FAILURE_DAYS,
-  RUNWAY_WARNING_DAYS,
-  runwayOf,
-} from "@workspace/content";
+import { RUNWAY_WARNING_DAYS, runwayOf } from "@workspace/content";
 import { readSchedulesFromDisk } from "@workspace/content/disk";
 
 import { report, reportProblems } from "./report.js";
@@ -16,7 +12,6 @@ import { report, reportProblems } from "./report.js";
 const VERDICTS = {
   ok: { level: "ok", threshold: null },
   warn: { level: "warning", threshold: `warns under ${RUNWAY_WARNING_DAYS}` },
-  fail: { level: "error", threshold: `fails under ${RUNWAY_FAILURE_DAYS}` },
 };
 
 /** @param {Runway} runway */
@@ -47,7 +42,9 @@ async function main() {
     return runway.verdict;
   });
 
-  if (problems.length > 0 || verdicts.includes("fail")) {
+  // Runway only warns, because a schedule that runs out repeats its entries
+  // rather than leaving a day empty.
+  if (problems.length > 0) {
     console.log("Content check failed.");
     process.exitCode = 1;
   } else {

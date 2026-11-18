@@ -56,8 +56,6 @@ jobs:
       - name: Test
         run: pnpm test
 
-      # Runway counts from today's date, so this step can start failing
-      # without a change to the code.
       - name: Check content
         run: pnpm content:check
 

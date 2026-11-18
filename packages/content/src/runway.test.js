@@ -25,8 +25,7 @@ describe("a schedule's runway", () => {
   it.each([
     [30, "ok", "2027-01-02T12:00:00+14:00"],
     [29, "warn", "2027-01-03T12:00:00+14:00"],
-    [14, "warn", "2027-01-18T12:00:00+14:00"],
-    [13, "fail", "2027-01-19T12:00:00+14:00"],
+    [1, "warn", "2027-01-31T12:00:00+14:00"],
   ])("gives %i days of runway the verdict %s", (days, verdict, moment) => {
     const entries = entriesOn("2027-01-30", "2027-01-31");
 
@@ -46,7 +45,7 @@ describe("a schedule's runway", () => {
     expect(runwayOf(entries, new Date(moment))).toEqual({
       days: 0,
       lastDate: "2027-01-31",
-      verdict: "fail",
+      verdict: "warn",
     });
   });
 
@@ -62,7 +61,7 @@ describe("a schedule's runway", () => {
     expect(runwayOf([], new Date("2027-01-02T12:00:00+14:00"))).toEqual({
       days: 0,
       lastDate: null,
-      verdict: "fail",
+      verdict: "warn",
     });
   });
 });

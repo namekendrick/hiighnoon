@@ -27,9 +27,5 @@ export {
   phraseProblems,
   phraseWordsInPath,
 } from "./piicasso.js";
-export {
-  RUNWAY_FAILURE_DAYS,
-  RUNWAY_WARNING_DAYS,
-  runwayOf,
-} from "./runway.js";
+export { RUNWAY_WARNING_DAYS, runwayOf } from "./runway.js";
 export { readSchedule, readSchedules } from "./schedule.js";
