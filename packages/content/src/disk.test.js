@@ -49,15 +49,17 @@ describe("the schedules on disk", () => {
     expect(problems).toEqual([]);
   });
 
-  // piicasso went live after the hub, so its schedule starts later.
-  it("start iicebreaker's schedule on the launch date", async () => {
-    const { schedules } = await readSchedulesFromDisk();
-    const schedule = schedules.find(
-      ({ contentType }) => contentType.slug === "iicebreaker",
-    );
+  it.each(["iicebreaker", "piicasso"])(
+    "start %s's schedule on the launch date",
+    async (slug) => {
+      const { schedules } = await readSchedulesFromDisk();
+      const schedule = schedules.find(
+        ({ contentType }) => contentType.slug === slug,
+      );
 
-    expect(schedule?.entries[0]?.date).toBe(LAUNCH_DATE);
-  });
+      expect(schedule?.entries[0]?.date).toBe(LAUNCH_DATE);
+    },
+  );
 });
 
 describe("writing an entry", () => {

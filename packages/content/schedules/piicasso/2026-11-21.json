@@ -1,0 +1,20 @@
+{
+  "phrase": "On cloud nine",
+  "paintings": [
+    {
+      "imageUrl": "https://pghnm0wbvkl97asg.public.blob.vercel-storage.com/piicasso/wlpqnd0ku7ze.webp",
+      "artist": "Gustave Courbet",
+      "style": "Realism"
+    },
+    {
+      "imageUrl": "https://pghnm0wbvkl97asg.public.blob.vercel-storage.com/piicasso/r3a6xkvze4n5.webp",
+      "artist": "Vincent van Gogh",
+      "style": "Post-Impressionism"
+    },
+    {
+      "imageUrl": "https://pghnm0wbvkl97asg.public.blob.vercel-storage.com/piicasso/3ukx5jsgf3iq.webp",
+      "artist": "Tamara de Lempicka",
+      "style": "Art deco"
+    }
+  ]
+}

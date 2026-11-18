@@ -10,7 +10,7 @@ const HUB_URL = "https://hub.example.test";
 // Puzzle #42, as read.
 const PUZZLE = {
   id: "puzzle-42",
-  date: "2026-12-16",
+  date: "2026-12-26",
   phrase: "Don't rock-a-bye, baby!",
   paintings: [
     { imageUrl: `${BLOB}/1.webp`, artist: "Jackson Pollock", style: "Drip" },

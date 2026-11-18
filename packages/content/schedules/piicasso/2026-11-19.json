@@ -1,0 +1,20 @@
+{
+  "phrase": "Spill the beans",
+  "paintings": [
+    {
+      "imageUrl": "https://pghnm0wbvkl97asg.public.blob.vercel-storage.com/piicasso/0333awyw2lhi.webp",
+      "artist": "Katsushika Hokusai",
+      "style": "Ukiyo-e"
+    },
+    {
+      "imageUrl": "https://pghnm0wbvkl97asg.public.blob.vercel-storage.com/piicasso/rujam16qmyu2.webp",
+      "artist": "Caspar David Friedrich",
+      "style": "Romanticism"
+    },
+    {
+      "imageUrl": "https://pghnm0wbvkl97asg.public.blob.vercel-storage.com/piicasso/6cxu1xwz9fhl.webp",
+      "artist": "Gustave Courbet",
+      "style": "Realism"
+    }
+  ]
+}

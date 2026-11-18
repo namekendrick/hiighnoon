@@ -5,7 +5,7 @@ import { puzzleForPlayer } from "./puzzle-for-player";
 // As read, with the phrase and every painting's artist and style.
 const PUZZLE = {
   id: "puzzle-3",
-  date: "2026-11-07",
+  date: "2026-11-17",
   phrase: "Don't rock-a-bye, baby!",
   paintings: [
     {

@@ -1,0 +1,20 @@
+{
+  "phrase": "Break the ice",
+  "paintings": [
+    {
+      "imageUrl": "https://pghnm0wbvkl97asg.public.blob.vercel-storage.com/piicasso/oduhoglo4l9g.webp",
+      "artist": "Edvard Munch",
+      "style": "Expressionism"
+    },
+    {
+      "imageUrl": "https://pghnm0wbvkl97asg.public.blob.vercel-storage.com/piicasso/c80mra50m1fl.webp",
+      "artist": "Katsushika Hokusai",
+      "style": "Ukiyo-e"
+    },
+    {
+      "imageUrl": "https://pghnm0wbvkl97asg.public.blob.vercel-storage.com/piicasso/suk74xle8co6.webp",
+      "artist": "Andy Warhol",
+      "style": "Pop art"
+    }
+  ]
+}

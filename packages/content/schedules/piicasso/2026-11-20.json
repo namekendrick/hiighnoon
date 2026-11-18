@@ -1,0 +1,20 @@
+{
+  "phrase": "Under the weather",
+  "paintings": [
+    {
+      "imageUrl": "https://pghnm0wbvkl97asg.public.blob.vercel-storage.com/piicasso/8ts7rj0s7yid.webp",
+      "artist": "Caravaggio",
+      "style": "Baroque"
+    },
+    {
+      "imageUrl": "https://pghnm0wbvkl97asg.public.blob.vercel-storage.com/piicasso/wikit9k2ivg3.webp",
+      "artist": "Pablo Picasso",
+      "style": "Cubism"
+    },
+    {
+      "imageUrl": "https://pghnm0wbvkl97asg.public.blob.vercel-storage.com/piicasso/pjnyzhmunhep.webp",
+      "artist": "Henri Matisse",
+      "style": "Fauvism"
+    }
+  ]
+}

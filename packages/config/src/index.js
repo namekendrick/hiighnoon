@@ -12,4 +12,4 @@ export const APP_NAME = "hiighnoon";
  * Changing it means renaming each schedule's files so that its first entry
  * falls on the new date.
  */
-export const LAUNCH_DATE = "2026-11-05";
+export const LAUNCH_DATE = "2026-11-15";
